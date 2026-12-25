@@ -17,7 +17,7 @@ Konteks domain dan keputusan teknis yang dipakai lintas fase. Sumber kebenaran p
 
 ## Keputusan arsitektur dan teknis
 
-Keputusan yang diambil saat Fase 1 dan berlaku untuk fase berikutnya:
+Keputusan yang diambil saat Fase 1–2 dan berlaku untuk fase berikutnya:
 
 - **Dokumen proyek identik di kedua adaptor.** Bentuk `Proyek`: `id`, `nama`, `deskripsi`, `kriteria[]`, `alternatif[]`, `dibuatPada`, `diperbaruiPada`. Waktu disimpan sebagai string ISO 8601 (`Date#toISOString()`), bukan `Timestamp` Firestore, agar bentuk data sama persis antarmode.
 - **Kontrak repositori sudah mendukung realtime.** `ProyekRepository` punya `langgananDaftar` dan `langgananProyek` dengan callback `onData` dan opsional `onError`; adaptor `localStorage` mengirim snapshot secara sinkron saat berlangganan dan setiap mutasi. Adaptor Firestore (Fase 6) tinggal memetakan snapshot listener ke kontrak yang sama tanpa mengubah pemanggil.
@@ -28,3 +28,6 @@ Keputusan yang diambil saat Fase 1 dan berlaku untuk fase berikutnya:
 - **Konfigurasi alat.** Vitest memakai `vitest.config.mts` (config ESM) dengan alias `@` ke root dan environment `jsdom`; skrip `typecheck` menjalankan `tsc --noEmit`. `next-env.d.ts` dan `*.tsbuildinfo` diabaikan git karena dihasilkan oleh Next.js/TypeScript.
 - **Komponen UI klien.** Provider toast dan shell aplikasi berupa komponen klien di root layout; rute proyek membaca `id` dinamis lewat `useParams` dan berlangganan repositori agar siap untuk pembaruan realtime Firestore.
 - **Tidak ada route API / Admin SDK.** Sesuai PRD §14, seluruh akses data dari klien melalui repositori; keamanan Firestore ditegakkan lewat Rules pada Fase 6.
+- **Salinan kerja per proyek di provider.** `WorkspaceProvider` memegang `StateSalinanKerja` (`salinan`, `tersimpan`, `dirty`, `sedangMenyimpan`, `galatSimpan`) yang diubah lewat reducer murni `lib/domain/working-copy.ts`. Semua mutasi kriteria hanya mengubah salinan kerja; `Simpan Perubahan` memanggil `repo.simpan(salinan)` untuk menulis seluruh dokumen. Notifikasi langganan diabaikan selama `dirty` agar suntingan tidak tertimpa; perbandingan proyek kanonik mengabaikan urutan kunci `nilai`.
+- **Validasi kriteria dan ringkasan bobot murni.** `lib/domain/kriteria.ts` menjadi satu-satunya jalur validasi dan tambah/ubah/hapus kriteria (termasuk pembersihan `nilai` supplier). `lib/domain/bobot.ts` menghitung `B` dan `wⱼ = bⱼ / B`: total di luar toleransi `0.0001` tetap dinormalkan dengan peringatan, sedangkan bila ada bobot tidak valid semua `bobotRelatif` bernilai `null`. Ringkasan UI memasukkan draf form aktif; untuk kriteria baru draf belum ditampilkan sampai kolom bobot mulai diisi.
+- **Guard perubahan belum tersimpan.** `UnsavedChangesGuard` memasang `beforeunload` saat dirty dan mencegat klik tautan internal same-origin pada fase capture dokumen untuk menampilkan Dialog konfirmasi; tab ruang kerja memakai `button` sehingga tidak memicu peringatan. Batasan: tombol back/forward browser belum dicegat (ditandai komentar `shortcut:` di komponen) dan ditinjau ulang bila blocker router Next.js tersedia.

@@ -39,7 +39,7 @@ export const Input = forwardRef<
         id={idInput}
         aria-invalid={error ? true : undefined}
         aria-describedby={idDeskripsi}
-        className={cn(kelasField, error && "border-rose-500 focus-visible:ring-rose-200", className)}
+        className={cn(kelasField, "min-h-11", error && "border-rose-500 focus-visible:ring-rose-200", className)}
         {...props}
       />
       {error ? (

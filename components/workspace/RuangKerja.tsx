@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { useParams } from "next/navigation";
 import {
   AlertTriangle,
@@ -12,14 +12,15 @@ import {
   Search,
   Users,
 } from "lucide-react";
-import type { Proyek } from "@/lib/domain/proyek";
-import { getRepositori } from "@/lib/storage";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/components/ui/cn";
+import { CriteriaTab } from "./CriteriaTab";
+import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
+import { WorkspaceHeader } from "./WorkspaceHeader";
+import { useWorkspace, WorkspaceProvider } from "./WorkspaceProvider";
 
-type StatusRuangKerja = "memuat" | "siap" | "tidakDitemukan" | "galat";
 type TabId = "kriteria" | "alternatif" | "perhitungan";
 
 const DAFTAR_TAB: Array<{ id: TabId; label: string; ikon: typeof BookOpen }> = [
@@ -28,15 +29,10 @@ const DAFTAR_TAB: Array<{ id: TabId; label: string; ikon: typeof BookOpen }> = [
   { id: "perhitungan", label: "Perhitungan & Ranking", ikon: Calculator },
 ];
 
-const KONTEN_TAB: Record<
-  TabId,
+const KONTEN_PLACEHOLDER: Record<
+  Exclude<TabId, "kriteria">,
   { judul: string; deskripsi: string; ikon: typeof BookOpen }
 > = {
-  kriteria: {
-    judul: "Kriteria & Bobot",
-    deskripsi: "Pengelolaan kriteria dan bobot belum tersedia pada tahap ini.",
-    ikon: BookOpen,
-  },
   alternatif: {
     judul: "Alternatif & Nilai",
     deskripsi: "Pengelolaan supplier dan matriks nilai belum tersedia pada tahap ini.",
@@ -53,49 +49,21 @@ const KONTEN_TAB: Record<
 export function RuangKerja() {
   const params = useParams<{ id: string }>();
   const id = typeof params.id === "string" ? params.id : "";
-  const [status, setStatus] = useState<StatusRuangKerja>("memuat");
-  const [proyek, setProyek] = useState<Proyek | null>(null);
-  const [galat, setGalat] = useState<string | null>(null);
-  const [percobaan, setPercobaan] = useState(0);
+  return (
+    <WorkspaceProvider key={id} id={id}>
+      <IsiRuangKerja />
+    </WorkspaceProvider>
+  );
+}
+
+function IsiRuangKerja() {
+  const { status, galatMuat, cobaMuatUlang } = useWorkspace();
   const [tabAktif, setTabAktif] = useState<TabId>("kriteria");
   const refTab = useRef<Record<TabId, HTMLButtonElement | null>>({
     kriteria: null,
     alternatif: null,
     perhitungan: null,
   });
-
-  useEffect(() => {
-    let unsubscribe = () => {};
-
-    try {
-      const repo = getRepositori();
-      unsubscribe = repo.langgananProyek(
-        id,
-        (item) => {
-          if (item === null) {
-            setProyek(null);
-            setStatus("tidakDitemukan");
-          } else {
-            setProyek(item);
-            setStatus("siap");
-          }
-          setGalat(null);
-        },
-        (e) => {
-          setGalat(e.message);
-          setStatus("galat");
-        },
-      );
-    } catch (e) {
-      const pesan = e instanceof Error ? e.message : "Terjadi kesalahan yang tidak diketahui.";
-      queueMicrotask(() => {
-        setGalat(pesan);
-        setStatus("galat");
-      });
-    }
-
-    return () => unsubscribe();
-  }, [id, percobaan]);
 
   function pindahTabDenganKeyboard(event: KeyboardEvent<HTMLButtonElement>, indeks: number) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") {
@@ -149,18 +117,10 @@ export function RuangKerja() {
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <div>
               <p className="font-semibold">Gagal memuat proyek</p>
-              <p className="mt-0.5 text-sm text-rose-800">{galat}</p>
+              <p className="mt-0.5 text-sm text-rose-800">{galatMuat}</p>
             </div>
           </div>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setStatus("memuat");
-              setGalat(null);
-              setPercobaan((nilai) => nilai + 1);
-            }}
-            className="shrink-0"
-          >
+          <Button variant="secondary" onClick={cobaMuatUlang} className="shrink-0">
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
             Coba Lagi
           </Button>
@@ -169,7 +129,7 @@ export function RuangKerja() {
     );
   }
 
-  if (status === "tidakDitemukan" || proyek === null) {
+  if (status === "tidakDitemukan") {
     return (
       <Card className="flex flex-col items-center justify-center px-6 py-14 text-center">
         <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
@@ -190,9 +150,6 @@ export function RuangKerja() {
     );
   }
 
-  const konten = KONTEN_TAB[tabAktif];
-  const IkonKonten = konten.ikon;
-
   return (
     <div>
       <Link
@@ -204,17 +161,7 @@ export function RuangKerja() {
       </Link>
 
       <Card className="overflow-hidden">
-        <div className="border-b border-slate-200 bg-gradient-to-r from-white to-violet-50/70 px-5 py-5 sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-violet-700">
-            Ruang Kerja Proyek
-          </p>
-          <h1 className="mt-1 break-words text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-            {proyek.nama}
-          </h1>
-          <p className="mt-1.5 max-w-3xl whitespace-pre-line break-words text-sm leading-relaxed text-slate-600">
-            {proyek.deskripsi || "Belum ada deskripsi untuk proyek ini."}
-          </p>
-        </div>
+        <WorkspaceHeader />
 
         <div className="border-b border-slate-200 px-2 pt-2 sm:px-4">
           <div
@@ -260,17 +207,31 @@ export function RuangKerja() {
           aria-labelledby={`tab-${tabAktif}`}
           className="p-5 sm:p-6"
         >
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-12 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-700">
-              <IkonKonten className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <h2 className="mt-4 text-base font-semibold text-slate-950">{konten.judul}</h2>
-            <p className="mt-1 max-w-md text-sm leading-relaxed text-slate-600">
-              {konten.deskripsi}
-            </p>
-          </div>
+          {tabAktif === "kriteria" ? (
+            <CriteriaTab />
+          ) : (
+            <PlaceholderTab tab={tabAktif} />
+          )}
         </div>
       </Card>
+
+      <UnsavedChangesGuard />
+    </div>
+  );
+}
+
+function PlaceholderTab({ tab }: { tab: Exclude<TabId, "kriteria"> }) {
+  const konten = KONTEN_PLACEHOLDER[tab];
+  const IkonKonten = konten.ikon;
+  return (
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-12 text-center">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-700">
+        <IkonKonten className="h-6 w-6" aria-hidden="true" />
+      </div>
+      <h2 className="mt-4 text-base font-semibold text-slate-950">{konten.judul}</h2>
+      <p className="mt-1 max-w-md text-sm leading-relaxed text-slate-600">
+        {konten.deskripsi}
+      </p>
     </div>
   );
 }

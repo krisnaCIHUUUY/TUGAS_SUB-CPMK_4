@@ -1,0 +1,207 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import type { KriteriaInput } from "@/lib/domain/kriteria";
+import {
+  apakahSamaProyek,
+  buatStateSalinanKerja,
+  periksaKelayakanSimpan,
+  reducerSalinanKerja,
+  type AksiSalinanKerja,
+  type StateSalinanKerja,
+} from "@/lib/domain/working-copy";
+import { getRepositori } from "@/lib/storage";
+import { useToast } from "@/components/ui/ToastProvider";
+
+export type StatusRuangKerja = "memuat" | "siap" | "tidakDitemukan" | "galat";
+
+interface WorkspaceContextValue {
+  status: StatusRuangKerja;
+  galatMuat: string | null;
+  cobaMuatUlang: () => void;
+  state: StateSalinanKerja | null;
+  tambahKriteria: (input: KriteriaInput) => void;
+  ubahKriteria: (id: string, input: KriteriaInput) => void;
+  hapusKriteria: (id: string) => void;
+  simpan: () => Promise<void>;
+}
+
+const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
+
+export function WorkspaceProvider({
+  id,
+  children,
+}: {
+  id: string;
+  children: ReactNode;
+}) {
+  const { tampilToast } = useToast();
+  const [status, setStatus] = useState<StatusRuangKerja>("memuat");
+  const [galatMuat, setGalatMuat] = useState<string | null>(null);
+  const [state, setState] = useState<StateSalinanKerja | null>(null);
+  const [percobaan, setPercobaan] = useState(0);
+  const refState = useRef<StateSalinanKerja | null>(null);
+
+  const pasangState = useCallback((berikutnya: StateSalinanKerja | null) => {
+    refState.current = berikutnya;
+    setState(berikutnya);
+  }, []);
+
+  useEffect(() => {
+    let aktif = true;
+    let unsubscribe = () => {};
+
+    const gagalMemuat = (pesan: string) => {
+      if (!aktif) return;
+      setGalatMuat(pesan);
+      setStatus("galat");
+    };
+
+    try {
+      const repo = getRepositori();
+      unsubscribe = repo.langgananProyek(
+        id,
+        (proyek) => {
+          if (!aktif) return;
+          if (proyek === null) {
+            pasangState(null);
+            setStatus("tidakDitemukan");
+            return;
+          }
+          const saatIni = refState.current;
+          if (saatIni === null) {
+            pasangState(buatStateSalinanKerja(proyek));
+          } else if (
+            !saatIni.dirty &&
+            !apakahSamaProyek(proyek, saatIni.tersimpan)
+          ) {
+            pasangState(buatStateSalinanKerja(proyek));
+          }
+          // Saat dirty, suntingan yang belum tersimpan tidak ditimpa data langganan.
+          setGalatMuat(null);
+          setStatus("siap");
+        },
+        (e) => gagalMemuat(e.message),
+      );
+    } catch (e) {
+      const pesan =
+        e instanceof Error ? e.message : "Terjadi kesalahan yang tidak diketahui.";
+      queueMicrotask(() => gagalMemuat(pesan));
+    }
+
+    return () => {
+      aktif = false;
+      unsubscribe();
+    };
+  }, [id, percobaan, pasangState]);
+
+  const terapkanAksi = useCallback((aksi: AksiSalinanKerja) => {
+    const saatIni = refState.current;
+    if (!saatIni) return;
+    const berikutnya = reducerSalinanKerja(saatIni, aksi);
+    refState.current = berikutnya;
+    setState(berikutnya);
+  }, []);
+
+  const tambahKriteria = useCallback(
+    (input: KriteriaInput) => terapkanAksi({ type: "tambahKriteria", input }),
+    [terapkanAksi],
+  );
+
+  const ubahKriteria = useCallback(
+    (idKriteria: string, input: KriteriaInput) =>
+      terapkanAksi({ type: "ubahKriteria", id: idKriteria, input }),
+    [terapkanAksi],
+  );
+
+  const hapusKriteria = useCallback(
+    (idKriteria: string) =>
+      terapkanAksi({ type: "hapusKriteria", id: idKriteria }),
+    [terapkanAksi],
+  );
+
+  const cobaMuatUlang = useCallback(() => {
+    pasangState(null);
+    setGalatMuat(null);
+    setStatus("memuat");
+    setPercobaan((nilai) => nilai + 1);
+  }, [pasangState]);
+
+  const simpan = useCallback(async () => {
+    const saatIni = refState.current;
+    if (!saatIni || !saatIni.dirty || saatIni.sedangMenyimpan) return;
+
+    const kelayakan = periksaKelayakanSimpan(saatIni.salinan);
+    if (kelayakan) {
+      tampilToast(kelayakan, "galat");
+      return;
+    }
+
+    const salinanTersimpan = saatIni.salinan;
+    terapkanAksi({ type: "mulaiSimpan" });
+
+    try {
+      const repo = getRepositori();
+      const proyekTersimpan = await repo.simpan(salinanTersimpan);
+      terapkanAksi({
+        type: "simpanBerhasil",
+        proyek: proyekTersimpan,
+        salinanTersimpan,
+      });
+      tampilToast("Perubahan berhasil disimpan.", "sukses");
+    } catch (e) {
+      const pesan =
+        e instanceof Error && e.message
+          ? e.message
+          : "Terjadi kesalahan saat menyimpan perubahan.";
+      terapkanAksi({ type: "simpanGagal", pesan });
+      tampilToast(`Gagal menyimpan perubahan: ${pesan}`, "galat");
+    }
+  }, [tampilToast, terapkanAksi]);
+
+  const nilai = useMemo<WorkspaceContextValue>(
+    () => ({
+      status,
+      galatMuat,
+      cobaMuatUlang,
+      state,
+      tambahKriteria,
+      ubahKriteria,
+      hapusKriteria,
+      simpan,
+    }),
+    [
+      status,
+      galatMuat,
+      cobaMuatUlang,
+      state,
+      tambahKriteria,
+      ubahKriteria,
+      hapusKriteria,
+      simpan,
+    ],
+  );
+
+  return (
+    <WorkspaceContext.Provider value={nilai}>
+      {children}
+    </WorkspaceContext.Provider>
+  );
+}
+
+export function useWorkspace(): WorkspaceContextValue {
+  const konteks = useContext(WorkspaceContext);
+  if (!konteks) {
+    throw new Error("useWorkspace harus dipakai di dalam WorkspaceProvider.");
+  }
+  return konteks;
+}

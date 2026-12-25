@@ -7,7 +7,7 @@ Diperbarui: 2026-12-25
 | Fase | Cakupan | Issue | Status |
 |---|---|---|---|
 | 1 | Fondasi aplikasi + dasbor proyek Mode Lokal | #1 | Selesai, diverifikasi pengguna |
-| 2 | Kriteria, bobot, ringkasan langsung, Simpan Perubahan | #2 | Belum mulai |
+| 2 | Kriteria, bobot, ringkasan langsung, Simpan Perubahan | #2 | Selesai, diverifikasi pengguna |
 | 3 | Supplier, matriks nilai, status kelengkapan | #3 | Belum mulai |
 | 4 | Mesin TOPSIS + tab Perhitungan & Ranking | #4 | Belum mulai |
 | 5 | Template dan impor XLSX | #5 | Belum mulai |
@@ -38,6 +38,31 @@ Catatan:
 - `npm install` memberi peringatan engine karena paket Firebase meminta Node ≥ 24.12 sedangkan mesin saat ini Node 22.13.1; `npm audit` melaporkan 3 celah high severity. Belum ditangani karena Firebase baru dipakai pada Fase 6.
 - Keputusan arsitektur Fase 1 dicatat di `CONTEXT.md`.
 
+## Fase 2 — Issue #2 (selesai, diverifikasi pengguna)
+
+Yang dikerjakan:
+
+- Domain kriteria murni (`lib/domain/kriteria.ts`): validasi nama wajib dan unik case-insensitive setelah trim, tipe hanya `benefit`/`cost`, bobot numerik finite > 0; `bacaBobot`; tambah/ubah kriteria mempertahankan ID; hapus kriteria membersihkan kunci `nilai[kriteriaId]` dari semua supplier.
+- Ringkasan bobot murni (`lib/domain/bobot.ts`): total `B = Σbⱼ` dan `wⱼ = bⱼ / B`; total di luar toleransi `0.0001` tetap dinormalkan dengan peringatan; bobot tidak valid ditandai dan tidak dinormalkan.
+- Salinan kerja murni (`lib/domain/working-copy.ts`): state `salinan`, `tersimpan`, `dirty`, `sedangMenyimpan`, `galatSimpan`; reducer mutasi kriteria, `mulaiSimpan`, `simpanBerhasil` (suntingan selama simpan tidak hilang), `simpanGagal` (salinan kerja dan status dirty dipertahankan), perbandingan proyek kanonik, dan `periksaKelayakanSimpan`.
+- `WorkspaceProvider` berlangganan proyek lewat repositori dan memegang satu salinan kerja per proyek terbuka; notifikasi langganan tidak menimpa salinan saat dirty. `Simpan Perubahan` menulis seluruh dokumen lewat `repo.simpan`, menampilkan toast sukses/gagal, dan menyediakan Coba Lagi.
+- UI ruang kerja: `WorkspaceHeader` (status "Perubahan belum tersimpan"/"Semua perubahan tersimpan", tombol "Simpan Perubahan"/"Menyimpan…", alert galat + Coba Lagi); `CriteriaTab` + `CriteriaForm` (form inline tambah/ubah, validasi inline nama/tipe/bobot, fokus ke field tidak valid); `WeightSummary` (tabel `bⱼ`/`wⱼ` 4 desimal dengan titik, total B, peringatan/galat; draf form aktif ikut dihitung langsung saat mengetik); konfirmasi hapus kriteria menyebut jumlah supplier terdampak.
+- `UnsavedChangesGuard`: `beforeunload` saat dirty dan dialog konfirmasi saat klik tautan internal meninggalkan ruang kerja ("Tetap di Halaman"/"Tinggalkan Halaman"); pindah tab ruang kerja tidak memicu peringatan. `Input` bersama diberi tinggi minimal 44 px.
+- Tab Alternatif & Nilai serta Perhitungan & Ranking tetap placeholder; tidak ada perhitungan TOPSIS pada fase ini.
+
+Verifikasi:
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run test:run` (6 file, 72 tes lulus), `npm run build` lulus.
+- Uji asap Chrome headless (360, 768, 1280 px) untuk alur kriteria & bobot: validasi inline, ringkasan live, total ≠ 1 tetap menormalkan, bobot tidak valid tidak menormalkan, ID kriteria tetap saat diubah, hapus kriteria membersihkan nilai supplier, konfirmasi menyebut jumlah supplier terdampak, gagal simpan mempertahankan salinan kerja + Coba Lagi, sukses simpan dan bertahan setelah refresh, proyek nol kriteria dapat disimpan, pindah tab tanpa peringatan, guard tautan internal + `beforeunload` nyata saat reload, serta tidak ada overflow horizontal dan kontrol utama ≥ 44 px pada 360 px.
+- Belum ada tes E2E browser permanen (sesuai PRD §15).
+- Diverifikasi pengguna pada 2026-12-25.
+
+Catatan dan batasan:
+
+- Guard saat ini mencegat klik tautan internal same-origin dan `beforeunload` (reload/tutup tab); tombol back/forward browser belum dicegat (ditandai `shortcut:` di `UnsavedChangesGuard`, ditinjau ulang bila blocker router Next.js tersedia).
+- UI supplier belum ada; uji dampak hapus kriteria menyiapkan `alternatif` sementara langsung di data uji browser, bukan fitur aplikasi. Fase 3 akan menggantinya dengan UI supplier.
+- Toast sukses/gagal dan status header memakai `role="status"`/`role="alert"`; tidak ada perubahan skema data atau dependensi baru.
+
 ## Berikutnya
 
-Fase 2 (Issue #2): kriteria, bobot, ringkasan bobot langsung, Simpan Perubahan global — menunggu persetujuan eksplisit sebelum dikerjakan.
+Fase 3 (Issue #3): supplier, matriks nilai, dan status kelengkapan — menunggu persetujuan eksplisit sebelum dikerjakan.
