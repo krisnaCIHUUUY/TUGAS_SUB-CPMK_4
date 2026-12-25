@@ -89,3 +89,12 @@ No browser E2E suite in MVP; verify UI flows manually per PRD §15.
 - GitHub Issues are the tracker (`gh` CLI); PRs are not a request surface. Read the relevant issue before working and keep changes within its scope.
 - Do not commit or push unless asked. Never include env files, secrets, build output, or unrelated edits. Do not overwrite user changes or force-push.
 - Before claiming completion, run the checks and report what passed and what was not verified.
+
+## Execution Rule
+- Baca Kembali rencana implementasi yang sudah disepakati, lalu kerjakan langkah [X] saja.
+
+  Aturan:
+  1. Jangan Mulai langkah [X + 1] sebelum saya setujui secara exsplisit.
+  2. ikuti struktur folder dan plan mode yang sudah ada di file context, jangan bikin pola baru kecuali rencana explisit bilang begitu.
+  3. kalau perlu bikin keputusan teknis yang nggak diatur di rencana, berhenti dan tanya dulu, jangan asumsi sendiri.
+  4. setelah selesai ringkas apa yang baru dikerjakan dalam 3 - 5 point.
