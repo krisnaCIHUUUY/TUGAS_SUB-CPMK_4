@@ -1,0 +1,12 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /projects/{projectId} {
+      // Ganti 'ganti_dengan_email_pemilik' dengan email pemilik (huruf kecil).
+      allow read, write: if request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'ganti_dengan_email_pemilik';
+    }
+  }
+}

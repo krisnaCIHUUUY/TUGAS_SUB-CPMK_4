@@ -2,18 +2,25 @@ import Link from "next/link";
 import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes } from "react";
 import { cn } from "./cn";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "danger"
+  | "danger-ghost";
 export type ButtonSize = "sm" | "md" | "icon";
 
 const dasar =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-50";
 
 const varian: Record<ButtonVariant, string> = {
-  primary: "bg-violet-700 text-white shadow-sm hover:bg-violet-800",
+  primary: "bg-plum-700 text-white hover:bg-plum-800 active:bg-plum-900",
   secondary:
-    "border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-50",
-  ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-  danger: "bg-rose-700 text-white shadow-sm hover:bg-rose-800",
+    "border border-rule-strong bg-white text-ink hover:border-plum-400 hover:bg-plum-50 active:bg-plum-100",
+  ghost: "text-ink-soft hover:bg-plum-50 hover:text-plum-800 active:bg-plum-100",
+  danger: "bg-rose-700 text-white hover:bg-rose-800 active:bg-rose-900",
+  "danger-ghost":
+    "text-ink-soft hover:bg-rose-50 hover:text-rose-800 active:bg-rose-100",
 };
 
 const ukuran: Record<ButtonSize, string> = {

@@ -1,15 +1,16 @@
 import { MODE_OPERASI } from "@/lib/config/mode";
+import { FirestoreRepository } from "./firestore-repository";
 import { LocalStorageRepository } from "./local-storage-repository";
 import type { ProyekRepository } from "./types";
 
 let repositoriTunggal: ProyekRepository | null = null;
 
 export function getRepositori(): ProyekRepository {
-  if (MODE_OPERASI === "firebase") {
-    throw new Error("Penyimpanan Firebase belum tersedia pada tahap ini.");
-  }
   if (repositoriTunggal === null) {
-    repositoriTunggal = new LocalStorageRepository();
+    repositoriTunggal =
+      MODE_OPERASI === "firebase"
+        ? new FirestoreRepository()
+        : new LocalStorageRepository();
   }
   return repositoriTunggal;
 }

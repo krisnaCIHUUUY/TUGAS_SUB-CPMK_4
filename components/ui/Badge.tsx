@@ -4,11 +4,11 @@ import { cn } from "./cn";
 export type BadgeVariant = "benefit" | "cost" | "netral" | "violet" | "peringatan";
 
 const varian: Record<BadgeVariant, string> = {
-  benefit: "bg-emerald-50 text-emerald-800 ring-emerald-600/20",
-  cost: "bg-amber-50 text-amber-900 ring-amber-600/25",
-  netral: "bg-slate-100 text-slate-700 ring-slate-600/15",
-  violet: "bg-violet-50 text-violet-800 ring-violet-600/20",
-  peringatan: "bg-amber-50 text-amber-900 ring-amber-600/25",
+  benefit: "bg-sage-50 text-sage-800",
+  cost: "bg-ochre-50 text-ochre-800",
+  netral: "bg-slate-100 text-slate-700",
+  violet: "bg-plum-100 text-plum-800",
+  peringatan: "bg-amber-50 text-amber-950",
 };
 
 export function Badge({
@@ -19,7 +19,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset",
+        "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold",
         varian[variant],
         className,
       )}

@@ -2,17 +2,49 @@
 
 @theme {
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif;
+    var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-canvas: #f3f1f2;
+  --color-ink: #231c21;
+  --color-ink-soft: #5e555b;
+  --color-rule: #e4dfe1;
+  --color-rule-strong: #9a8f96;
+
+  --color-plum-50: #faf5f8;
+  --color-plum-100: #f2e6ed;
+  --color-plum-200: #e3cfdc;
+  --color-plum-300: #cdabc0;
+  --color-plum-400: #b27f9d;
+  --color-plum-500: #95597d;
+  --color-plum-600: #7a4565;
+  --color-plum-700: #62364f;
+  --color-plum-800: #4a293b;
+  --color-plum-900: #331a28;
+
+  --color-sage-50: #e9f3ec;
+  --color-sage-100: #d5e8db;
+  --color-sage-700: #1f4d32;
+  --color-sage-800: #173b26;
+
+  --color-ochre-50: #f9eed9;
+  --color-ochre-100: #f3e0bd;
+  --color-ochre-700: #6c4609;
+  --color-ochre-800: #553706;
 }
 
 @layer base {
   html {
-    background-color: #f8fafc;
+    background-color: var(--color-canvas);
   }
 
   body {
-    @apply bg-slate-50 font-sans text-slate-950 antialiased;
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-plum-200);
+    color: var(--color-plum-900);
   }
 
   button,
@@ -21,5 +53,35 @@
   textarea,
   select {
     -webkit-tap-highlight-color: transparent;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  label[for],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  textarea:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }

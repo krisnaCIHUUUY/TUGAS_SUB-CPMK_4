@@ -1,6 +1,5 @@
-import { ArrowRight, BookOpen, Clock3, Pencil, Trash2, Users } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import type { Proyek } from "@/lib/domain/proyek";
-import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 
@@ -21,17 +20,12 @@ interface KartuProyekProps {
 
 export function KartuProyek({ proyek, onUbah, onHapus }: KartuProyekProps) {
   return (
-    <Card className="flex min-w-0 flex-col p-5 transition-shadow hover:shadow-md">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
-            <BookOpen className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <h2 className="break-words text-base font-semibold leading-snug text-slate-950">
-            {proyek.nama}
-          </h2>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
+    <Card className="flex min-w-0 flex-col p-5 transition-colors hover:border-plum-300 sm:p-6">
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="min-w-0 break-words text-lg font-semibold leading-snug tracking-tight text-ink">
+          {proyek.nama}
+        </h2>
+        <div className="-mr-2 -mt-2 flex shrink-0 items-center">
           <Button
             variant="ghost"
             size="icon"
@@ -42,43 +36,47 @@ export function KartuProyek({ proyek, onUbah, onHapus }: KartuProyekProps) {
             <Pencil className="h-4 w-4" aria-hidden="true" />
           </Button>
           <Button
-            variant="ghost"
+            variant="danger-ghost"
             size="icon"
             onClick={() => onHapus(proyek)}
             aria-label={`Hapus proyek ${proyek.nama}`}
             title="Hapus proyek"
-            className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
       </div>
 
-      <p className="mt-2 line-clamp-2 min-h-10 break-words text-sm leading-relaxed text-slate-600">
-        {proyek.deskripsi || <span className="italic text-slate-400">Tanpa deskripsi</span>}
+      <p className="mt-2 line-clamp-2 min-h-10 break-words text-sm leading-relaxed text-ink-soft">
+        {proyek.deskripsi || <span className="italic">Tanpa deskripsi</span>}
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Badge variant="netral">
-          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-          {proyek.kriteria.length} kriteria
-        </Badge>
-        <Badge variant="netral">
-          <Users className="h-3.5 w-3.5" aria-hidden="true" />
-          {proyek.alternatif.length} supplier
-        </Badge>
+      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
+        <span>
+          <span className="font-semibold tabular-nums text-ink">
+            {proyek.kriteria.length}
+          </span>{" "}
+          kriteria
+        </span>
+        <span aria-hidden="true" className="h-3 w-px bg-rule" />
+        <span>
+          <span className="font-semibold tabular-nums text-ink">
+            {proyek.alternatif.length}
+          </span>{" "}
+          supplier
+        </span>
       </div>
 
-      <div className="mt-4 flex items-center gap-1.5 text-xs text-slate-500">
-        <Clock3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>Diperbarui {formatWaktu(proyek.diperbaruiPada)}</span>
-      </div>
+      <p className="mt-2 text-xs leading-relaxed text-ink-soft">
+        Diperbarui {formatWaktu(proyek.diperbaruiPada)}
+      </p>
 
-      <div className="mt-5 border-t border-slate-100 pt-4">
-        <ButtonLink href={`/proyek/${proyek.id}`} className="w-full">
-          Buka Proyek
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </ButtonLink>
+      <div className="mt-auto pt-5">
+        <div className="border-t border-rule pt-4">
+          <ButtonLink href={`/proyek/${proyek.id}`} variant="secondary" className="w-full">
+            Buka Proyek
+          </ButtonLink>
+        </div>
       </div>
     </Card>
   );

@@ -8,18 +8,18 @@ export function ModeIndicator({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold",
+        "inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-xs font-semibold",
         firebase
-          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-          : "border-amber-200 bg-amber-50 text-amber-900",
+          ? "border-sage-100 bg-sage-50 text-sage-800"
+          : "border-amber-300 bg-amber-50 text-amber-950",
         className,
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "h-2 w-2 rounded-full",
-          firebase ? "bg-emerald-500" : "bg-amber-500",
+          "h-1.5 w-1.5 rounded-full",
+          firebase ? "bg-sage-700" : "bg-amber-600",
         )}
       />
       {firebase ? "Mode Firebase" : "Mode Lokal"}

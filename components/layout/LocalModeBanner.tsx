@@ -1,12 +1,13 @@
-import { AlertTriangle } from "lucide-react";
-
 export function LocalModeBanner() {
   return (
     <div
       role="status"
-      className="mb-6 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 shadow-sm"
+      className="mb-6 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
     >
-      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+      <span
+        aria-hidden="true"
+        className="mt-2 h-2 w-2 shrink-0 rounded-full bg-amber-600"
+      />
       <p className="leading-relaxed">
         <span className="font-semibold">Mode Lokal: data hanya tersimpan di browser ini.</span>{" "}
         Konfigurasi Firebase belum lengkap, jadi data tidak disinkronkan ke Cloud Firestore.

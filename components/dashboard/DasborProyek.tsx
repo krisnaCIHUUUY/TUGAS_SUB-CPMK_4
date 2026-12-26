@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, FolderOpen, Plus, RefreshCw } from "lucide-react";
 import type { Proyek, ProyekInput } from "@/lib/domain/proyek";
 import { getRepositori } from "@/lib/storage";
 import { Button } from "@/components/ui/Button";
@@ -91,15 +90,12 @@ export function DasborProyek() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-violet-700">
-            Dasbor
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             Proyek Keputusan
           </h1>
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
             Kelola studi seleksi supplier kosmetik dan lihat ringkasan datanya.
           </p>
         </div>
@@ -107,7 +103,6 @@ export function DasborProyek() {
           onClick={() => setDialogForm({ mode: "buat" })}
           className="w-full shrink-0 sm:w-auto"
         >
-          <Plus className="h-4 w-4" aria-hidden="true" />
           Proyek Baru
         </Button>
       </div>
@@ -119,16 +114,24 @@ export function DasborProyek() {
           </p>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {[0, 1, 2].map((item) => (
-              <Card key={item} className="space-y-4 p-5">
-                <Skeleton className="h-10 w-10 rounded-xl" />
-                <Skeleton className="h-5 w-3/5" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-2/3" />
-                <div className="flex gap-2 pt-2">
-                  <Skeleton className="h-6 w-20 rounded-full" />
-                  <Skeleton className="h-6 w-20 rounded-full" />
+              <Card key={item} className="space-y-4 p-5 sm:p-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-5 w-3/5" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-2/3" />
+                  </div>
+                  <div className="flex gap-1">
+                    <Skeleton className="h-11 w-11 rounded-lg" />
+                    <Skeleton className="h-11 w-11 rounded-lg" />
+                  </div>
                 </div>
-                <Skeleton className="h-11 w-full rounded-xl" />
+                <div className="flex gap-4">
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-4 w-24" />
+                </div>
+                <Skeleton className="h-4 w-36" />
+                <Skeleton className="h-11 w-full rounded-lg" />
               </Card>
             ))}
           </div>
@@ -138,14 +141,11 @@ export function DasborProyek() {
       {status === "galat" ? (
         <div
           role="alert"
-          className="flex flex-col gap-4 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-rose-900 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-4 rounded-xl border border-rose-200 bg-rose-50 p-5 text-rose-950 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-            <div>
-              <p className="font-semibold">Gagal memuat proyek</p>
-              <p className="mt-0.5 text-sm text-rose-800">{galat}</p>
-            </div>
+          <div className="min-w-0">
+            <p className="font-semibold">Gagal memuat proyek</p>
+            <p className="mt-1 text-sm leading-relaxed text-rose-900">{galat}</p>
           </div>
           <Button
             variant="secondary"
@@ -156,28 +156,25 @@ export function DasborProyek() {
             }}
             className="shrink-0"
           >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
             Coba Lagi
           </Button>
         </div>
       ) : null}
 
       {status === "siap" && daftar.length === 0 ? (
-        <Card className="flex flex-col items-center justify-center px-6 py-14 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-700">
-            <FolderOpen className="h-7 w-7" aria-hidden="true" />
+        <Card className="px-6 py-12 sm:px-10 sm:py-16">
+          <div className="max-w-xl">
+            <h2 className="text-xl font-semibold tracking-tight text-ink">
+              Belum ada proyek keputusan
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              Mulai dengan membuat proyek pertama untuk menentukan kriteria, supplier, dan
+              menghitung ranking TOPSIS.
+            </p>
+            <Button onClick={() => setDialogForm({ mode: "buat" })} className="mt-6">
+              Buat Proyek Pertama
+            </Button>
           </div>
-          <h2 className="mt-4 text-lg font-semibold text-slate-950">
-            Belum ada proyek keputusan
-          </h2>
-          <p className="mt-1 max-w-md text-sm leading-relaxed text-slate-600">
-            Mulai dengan membuat proyek pertama untuk menentukan kriteria, supplier, dan
-            menghitung ranking TOPSIS.
-          </p>
-          <Button onClick={() => setDialogForm({ mode: "buat" })} className="mt-5">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Buat Proyek Pertama
-          </Button>
         </Card>
       ) : null}
 

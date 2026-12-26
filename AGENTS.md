@@ -22,6 +22,12 @@ Five default triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `re
 
 Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+### UI / visual design
+
+- **Skill:** `antislop-ui` (always load together with core `antislop` before UI work).
+- **Fungsi:** filter dan panduan kualitas UI/visual agar antarmuka tidak terasa generik: arah desain, palet, tipografi, layout, komponen, responsif, aksesibilitas, motion, state kosong/loading/galat, dan Delivery Gate.
+- **Kapan digunakan:** setiap kali membuat, mengubah, menata ulang, atau mengaudit UI, halaman, komponen, atau copy antarmuka web proyek ini. Baca arah desain (`PRD.md` §8, atau `DESIGN.md` bila sudah ada), selesaikan mode antislop, lalu jalankan Delivery Gate sebelum menyatakan pekerjaan UI selesai.
+
 ## Commands (once app is scaffolded)
 
 `package.json` is the executable source of truth. Stack: Next.js App Router, React, TypeScript, Tailwind CSS, Firebase Web SDK, SheetJS, `lucide-react`, Vitest.
@@ -98,3 +104,21 @@ No browser E2E suite in MVP; verify UI flows manually per PRD §15.
   2. ikuti struktur folder dan plan mode yang sudah ada di file context, jangan bikin pola baru kecuali rencana explisit bilang begitu.
   3. kalau perlu bikin keputusan teknis yang nggak diatur di rencana, berhenti dan tanya dulu, jangan asumsi sendiri.
   4. setelah selesai ringkas apa yang baru dikerjakan dalam 3 - 5 point.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
