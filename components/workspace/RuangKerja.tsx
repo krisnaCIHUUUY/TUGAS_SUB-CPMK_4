@@ -7,7 +7,9 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/components/ui/cn";
+import { AlternatifTab } from "./AlternatifTab";
 import { CriteriaTab } from "./CriteriaTab";
+import { PerhitunganTab } from "./PerhitunganTab";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
 import { WorkspaceHeader } from "./WorkspaceHeader";
 import { useWorkspace, WorkspaceProvider } from "./WorkspaceProvider";
@@ -19,21 +21,6 @@ const DAFTAR_TAB: Array<{ id: TabId; label: string }> = [
   { id: "alternatif", label: "Alternatif & Nilai" },
   { id: "perhitungan", label: "Perhitungan & Ranking" },
 ];
-
-const KONTEN_PLACEHOLDER: Record<
-  Exclude<TabId, "kriteria">,
-  { judul: string; deskripsi: string }
-> = {
-  alternatif: {
-    judul: "Alternatif & Nilai",
-    deskripsi: "Pengelolaan supplier dan matriks nilai belum tersedia pada tahap ini.",
-  },
-  perhitungan: {
-    judul: "Perhitungan & Ranking",
-    deskripsi:
-      "Perhitungan TOPSIS 8 langkah dan ranking akan tampil setelah kriteria serta nilai supplier tersedia.",
-  },
-};
 
 export function RuangKerja() {
   const params = useParams<{ id: string }>();
@@ -205,8 +192,10 @@ function IsiRuangKerja() {
             >
               {tab.id === "kriteria" ? (
                 <CriteriaTab />
+              ) : tab.id === "alternatif" ? (
+                <AlternatifTab onPindahTab={setTabAktif} />
               ) : (
-                <PlaceholderTab tab={tab.id} />
+                <PerhitunganTab onPindahTab={setTabAktif} />
               )}
             </div>
           );
@@ -214,16 +203,6 @@ function IsiRuangKerja() {
       </Card>
 
       <UnsavedChangesGuard />
-    </div>
-  );
-}
-
-function PlaceholderTab({ tab }: { tab: Exclude<TabId, "kriteria"> }) {
-  const konten = KONTEN_PLACEHOLDER[tab];
-  return (
-    <div className="max-w-xl">
-      <h2 className="text-lg font-semibold tracking-tight text-ink">{konten.judul}</h2>
-      <p className="mt-2 text-sm leading-relaxed text-ink-soft">{konten.deskripsi}</p>
     </div>
   );
 }

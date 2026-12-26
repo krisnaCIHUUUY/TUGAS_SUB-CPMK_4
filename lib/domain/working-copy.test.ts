@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Proyek } from "./proyek";
+import { kunciSelNilai } from "./nilai";
 import {
   apakahSamaProyek,
   buatStateSalinanKerja,
+  hitungNilaiTidakValid,
   periksaKelayakanSimpan,
   reducerSalinanKerja,
 } from "./working-copy";
@@ -209,5 +211,123 @@ describe("periksaKelayakanSimpan", () => {
         kriteria: [{ ...dasar.kriteria[0], bobot: 0 }],
       }),
     ).toMatch(/bobot/i);
+  });
+
+  it("menolak nama supplier duplikat dan nilai tidak valid", () => {
+    const dasar = proyekAwal();
+    expect(
+      periksaKelayakanSimpan({
+        ...dasar,
+        alternatif: [
+          ...dasar.alternatif,
+          { id: "s3", nama: " supplier a ", nilai: {} },
+        ],
+      }),
+    ).toMatch(/supplier a/i);
+    expect(
+      periksaKelayakanSimpan({
+        ...dasar,
+        alternatif: [{ ...dasar.alternatif[0], nilai: { k1: -5 } }],
+      }),
+    ).toMatch(/tidak valid/i);
+  });
+});
+
+describe("reducer aksi supplier dan nilai", () => {
+  it("menambah, mengubah nama, dan menghapus supplier", () => {
+    let state = buatStateSalinanKerja(proyekAwal());
+    state = reducerSalinanKerja(state, {
+      type: "tambahSupplier",
+      input: { nama: "  Supplier C  " },
+      id: "s3",
+    });
+    expect(state.salinan.alternatif[2]).toEqual({ id: "s3", nama: "Supplier C", nilai: {} });
+    expect(state.dirty).toBe(true);
+
+    state = reducerSalinanKerja(state, {
+      type: "ubahSupplier",
+      id: "s1",
+      input: { nama: "Supplier A Baru" },
+    });
+    expect(state.salinan.alternatif[0]).toEqual({
+      id: "s1",
+      nama: "Supplier A Baru",
+      nilai: { k1: 120 },
+    });
+
+    state = reducerSalinanKerja(state, { type: "hapusSupplier", id: "s3" });
+    expect(state.salinan.alternatif).toHaveLength(2);
+  });
+
+  it("mengetik nilai valid memperbarui salinan dan merapikan draft saat blur", () => {
+    let state = buatStateSalinanKerja(proyekAwal());
+    state = reducerSalinanKerja(state, {
+      type: "ketikNilai",
+      supplierId: "s1",
+      kriteriaId: "k1",
+      teks: "125.5",
+    });
+    expect(state.salinan.alternatif[0].nilai.k1).toBe(125.5);
+    expect(state.dirty).toBe(true);
+    expect(hitungNilaiTidakValid(state)).toBe(0);
+
+    state = reducerSalinanKerja(state, {
+      type: "rapikanNilai",
+      supplierId: "s1",
+      kriteriaId: "k1",
+    });
+    expect(state.draftNilai[kunciSelNilai("s1", "k1")]).toBeUndefined();
+    expect(state.salinan.alternatif[0].nilai.k1).toBe(125.5);
+  });
+
+  it("menolak input sel tidak valid tanpa memasukkannya ke salinan kerja dan memblokir hitungan simpan", () => {
+    let state = buatStateSalinanKerja(proyekAwal());
+    state = reducerSalinanKerja(state, {
+      type: "ketikNilai",
+      supplierId: "s1",
+      kriteriaId: "k1",
+      teks: "abc",
+    });
+    const draft = state.draftNilai[kunciSelNilai("s1", "k1")];
+    expect(draft?.pesan).toBeTruthy();
+    expect(draft?.teks).toBe("abc");
+    expect(Object.prototype.hasOwnProperty.call(state.salinan.alternatif[0].nilai, "k1")).toBe(false);
+    expect(hitungNilaiTidakValid(state)).toBe(1);
+    expect(periksaKelayakanSimpan(state.salinan)).toBeNull();
+  });
+
+  it("mengosongkan sel menghapus kunci nilai dan draft", () => {
+    let state = buatStateSalinanKerja(proyekAwal());
+    state = reducerSalinanKerja(state, {
+      type: "ketikNilai",
+      supplierId: "s1",
+      kriteriaId: "k1",
+      teks: "   ",
+    });
+    expect(state.salinan.alternatif[0].nilai).toEqual({});
+    expect(state.draftNilai[kunciSelNilai("s1", "k1")]).toBeUndefined();
+    expect(state.dirty).toBe(true);
+  });
+
+  it("menghapus kriteria atau supplier membersihkan draft sel terkait", () => {
+    let state = buatStateSalinanKerja(proyekAwal());
+    state = reducerSalinanKerja(state, {
+      type: "ketikNilai",
+      supplierId: "s1",
+      kriteriaId: "k1",
+      teks: "-3",
+    });
+    state = reducerSalinanKerja(state, {
+      type: "ketikNilai",
+      supplierId: "s2",
+      kriteriaId: "k1",
+      teks: "1",
+    });
+    expect(hitungNilaiTidakValid(state)).toBe(1);
+
+    state = reducerSalinanKerja(state, { type: "hapusSupplier", id: "s1" });
+    expect(hitungNilaiTidakValid(state)).toBe(0);
+    expect(state.draftNilai[kunciSelNilai("s1", "k1")]).toBeUndefined();
+    expect(state.draftNilai[kunciSelNilai("s2", "k1")]?.teks).toBe("1");
   });
 });

@@ -11,9 +11,11 @@ import {
   type ReactNode,
 } from "react";
 import type { KriteriaInput } from "@/lib/domain/kriteria";
+import type { SupplierInput } from "@/lib/domain/supplier";
 import {
   apakahSamaProyek,
   buatStateSalinanKerja,
+  hitungNilaiTidakValid,
   periksaKelayakanSimpan,
   reducerSalinanKerja,
   type AksiSalinanKerja,
@@ -32,6 +34,11 @@ interface WorkspaceContextValue {
   tambahKriteria: (input: KriteriaInput) => void;
   ubahKriteria: (id: string, input: KriteriaInput) => void;
   hapusKriteria: (id: string) => void;
+  tambahSupplier: (input: SupplierInput) => void;
+  ubahSupplier: (id: string, input: SupplierInput) => void;
+  hapusSupplier: (id: string) => void;
+  ketikNilai: (supplierId: string, kriteriaId: string, teks: string) => void;
+  rapikanNilai: (supplierId: string, kriteriaId: string) => void;
   simpan: () => Promise<void>;
 }
 
@@ -129,6 +136,35 @@ export function WorkspaceProvider({
     [terapkanAksi],
   );
 
+  const tambahSupplier = useCallback(
+    (input: SupplierInput) => terapkanAksi({ type: "tambahSupplier", input }),
+    [terapkanAksi],
+  );
+
+  const ubahSupplier = useCallback(
+    (idSupplier: string, input: SupplierInput) =>
+      terapkanAksi({ type: "ubahSupplier", id: idSupplier, input }),
+    [terapkanAksi],
+  );
+
+  const hapusSupplier = useCallback(
+    (idSupplier: string) =>
+      terapkanAksi({ type: "hapusSupplier", id: idSupplier }),
+    [terapkanAksi],
+  );
+
+  const ketikNilai = useCallback(
+    (supplierId: string, kriteriaId: string, teks: string) =>
+      terapkanAksi({ type: "ketikNilai", supplierId, kriteriaId, teks }),
+    [terapkanAksi],
+  );
+
+  const rapikanNilai = useCallback(
+    (supplierId: string, kriteriaId: string) =>
+      terapkanAksi({ type: "rapikanNilai", supplierId, kriteriaId }),
+    [terapkanAksi],
+  );
+
   const cobaMuatUlang = useCallback(() => {
     pasangState(null);
     setGalatMuat(null);
@@ -139,6 +175,15 @@ export function WorkspaceProvider({
   const simpan = useCallback(async () => {
     const saatIni = refState.current;
     if (!saatIni || !saatIni.dirty || saatIni.sedangMenyimpan) return;
+
+    const jumlahTidakValid = hitungNilaiTidakValid(saatIni);
+    if (jumlahTidakValid > 0) {
+      tampilToast(
+        `Masih ada ${jumlahTidakValid} sel dengan nilai tidak valid. Perbaiki dulu sebelum menyimpan.`,
+        "galat",
+      );
+      return;
+    }
 
     const kelayakan = periksaKelayakanSimpan(saatIni.salinan);
     if (kelayakan) {
@@ -177,6 +222,11 @@ export function WorkspaceProvider({
       tambahKriteria,
       ubahKriteria,
       hapusKriteria,
+      tambahSupplier,
+      ubahSupplier,
+      hapusSupplier,
+      ketikNilai,
+      rapikanNilai,
       simpan,
     }),
     [
@@ -187,6 +237,11 @@ export function WorkspaceProvider({
       tambahKriteria,
       ubahKriteria,
       hapusKriteria,
+      tambahSupplier,
+      ubahSupplier,
+      hapusSupplier,
+      ketikNilai,
+      rapikanNilai,
       simpan,
     ],
   );

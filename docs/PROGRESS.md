@@ -8,7 +8,7 @@ Diperbarui: 2026-12-26
 |---|---|---|---|
 | 1 | Fondasi aplikasi + dasbor proyek Mode Lokal | #1 | Selesai, diverifikasi pengguna |
 | 2 | Kriteria, bobot, ringkasan langsung, Simpan Perubahan | #2 | Selesai, diverifikasi pengguna |
-| 3 | Supplier, matriks nilai, status kelengkapan | #3 | Belum mulai |
+| 3 | Supplier, matriks nilai, status kelengkapan | #3 | Selesai, menunggu verifikasi pengguna |
 | 4 | Mesin TOPSIS + tab Perhitungan & Ranking | #4 | Belum mulai |
 | 5 | Template dan impor XLSX | #5 | Belum mulai |
 | 6 | Login Google + Firestore khusus Pemilik | #6 | Belum mulai |
@@ -81,6 +81,23 @@ Verifikasi:
 - Belum ada tes E2E browser permanen (sesuai PRD §15).
 - Diverifikasi pengguna pada 2026-12-26.
 
+## Fase 3 — Issue #3 (selesai, menunggu verifikasi pengguna)
+
+Yang dikerjakan:
+
+- Domain supplier murni (`lib/domain/supplier.ts`): nama wajib dan unik setelah trim serta case-insensitive, tambah/ubah nama mempertahankan `id` dan `nilai`, hapus supplier hanya menghapus entrinya.
+- Domain nilai murni (`lib/domain/nilai.ts`): `apakahNilaiValid`, `bacaNilai` (angka finite ≥ 0 dengan titik desimal; teks, negatif, non-finite, dan notasi non-desimal ditolak), `aturNilaiSupplier` (kunci tidak ada berarti belum diisi), serta helper `pindahSel` untuk navigasi keyboard.
+- Kelengkapan murni (`lib/domain/kelengkapan.ts`): status per supplier ("Lengkap" atau "Belum lengkap (k sel)"), kriteria baru otomatis dihitung belum diisi, dan `periksaPrasyaratPerhitungan` untuk checklist kekurangan tanpa ranking parsial.
+- Salinan kerja (`lib/domain/working-copy.ts`): aksi `tambahSupplier`, `ubahSupplier`, `hapusSupplier`, `ketikNilai`, `rapikanNilai`; draf sel tidak valid disimpan di `draftNilai` (tidak pernah masuk `salinan`), sel kosong menghapus kunci `nilai`, hapus kriteria/supplier membersihkan draf terkait, dan `hitungNilaiTidakValid` memblokir Simpan Perubahan.
+- `WorkspaceProvider` meneruskan aksi supplier dan nilai; `Simpan Perubahan` menolak dengan toast bila masih ada sel tidak valid. UI: `AlternatifTab`, `SupplierList` + form inline/konfirmasi hapus, `ValueMatrix` dengan wadah gulir horizontal dan header nama/tipe/bobot, `ValueCell` dengan galat inline, `CompletenessBadge`, `PrerequisitesChecklist`, dan `PerhitunganTab` (prasyarat + banner perubahan belum tersimpan, tanpa ranking).
+- State kosong: tanpa kriteria mengarahkan ke tab Kriteria & Bobot, tanpa supplier menampilkan ajakan tambah; empty state tab Perhitungan memuat tombol ke tab terkait.
+
+Verifikasi:
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run test:run` (9 file, 105 tes lulus), `npm run build` lulus.
+- Smoke Chrome headless build produksi 1280, 768, dan 360 px: CRUD supplier dengan validasi nama kosong/duplikat dan konfirmasi hapus, matriks nilai dengan validasi teks/negatif inline dan blokir simpan, nilai 0 tetap terhitung terisi, status kelengkapan akurat saat tambah/hapus kriteria, navigasi keyboard Tab/Shift+Tab/panah/Enter, gulir horizontal tabel tanpa overflow halaman, simpan bertahan setelah refresh, empty state dan prasyarat tab Perhitungan, tanpa error console/runtime.
+- Delivery Gate `antislop-ui` lulus untuk UI baru; belum ada tes E2E browser permanen (sesuai PRD §15).
+
 ## Berikutnya
 
-Fase 3 (Issue #3): supplier, matriks nilai, dan status kelengkapan — menunggu persetujuan eksplisit sebelum dikerjakan.
+Fase 4 (Issue #4): mesin TOPSIS 8 langkah dan tab Perhitungan & Ranking. Menunggu persetujuan eksplisit sebelum dikerjakan.
