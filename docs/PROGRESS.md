@@ -11,8 +11,8 @@ Diperbarui: 2026-12-26
 | 3 | Supplier, matriks nilai, status kelengkapan | #3 | Selesai, diverifikasi pengguna |
 | 4 | Mesin TOPSIS + tab Perhitungan & Ranking | #4 | Selesai, diverifikasi pengguna |
 | 5 | Template dan impor XLSX | #5 | Selesai, diverifikasi pengguna |
-| 6 | Login Google + Firestore khusus Pemilik | #6 | Belum mulai |
-| 7 | README setup Firebase/env/Vercel + `.env.example` | #7 | Belum mulai |
+| 6 | Login Google + Firestore khusus Pemilik | #6 | Selesai, menunggu verifikasi pengguna dan live Firebase |
+| 7 | README setup Firebase/env/Vercel + `.env.example` | #7 | Selesai, menunggu verifikasi pengguna |
 | 8 | Responsif, aksesibilitas, verifikasi rilis | #8 | Belum mulai |
 
 ## Fase 1 — Issue #1 (selesai)
@@ -133,6 +133,39 @@ Verifikasi:
 - Delivery Gate `antislop-ui` lulus untuk UI baru; belum ada tes E2E browser permanen (sesuai PRD §15).
 - Diverifikasi pengguna pada 2026-12-26.
 
+## Fase 6 — Issue #6 (selesai, menunggu verifikasi live Firebase)
+
+Yang dikerjakan:
+
+- Aturan pemilik (`lib/auth/owner.ts`): `normalisasiEmail`, `apakahEmailPemilik` (trim dan lowercase, menolak email kosong), dan `PESAN_AKUN_BUKAN_PEMILIK`.
+- Klien Firebase browser (`lib/firebase/client.ts`): inisialisasi lazy dan validasi lima env; `lib/firebase/auth.ts` menyediakan login Google via `signInWithPopup`, logout, pemantau sesi, dan pemetaan galat auth populer ke pesan Indonesia.
+- Adaptor Firestore (`lib/storage/firestore-repository.ts`): mengimplementasikan `ProyekRepository` penuh pada koleksi `projects`, validasi snapshot `unknown` secara mendalam (fail closed), mempertahankan `dibuatPada`, memperbarui `diperbaruiPada`, pengurutan `diperbaruiPada` menurun lalu `id` menaik, serta pemetaan galat Firestore ke pesan Indonesia. `getRepositori()` memilih adaptor Firestore hanya di Mode Firebase.
+- Firestore Rules (`firestore.rules`): hanya `read`/`write` pada `projects/{projectId}` untuk pengguna terautentikasi yang email token (lowercase) sama dengan placeholder `ganti_dengan_email_pemilik`; seluruh akses lain ditolak.
+- UI auth (`components/auth/`): `AuthProvider` (mode lokal langsung `siap` tanpa memanggil Firebase; mode Firebase memantau sesi, mengeluarkan akun non-pemilik dengan pesan penolakan), `RouteGuard` (loading, galat + Coba Lagi, redirect ke `/login` sebelum konten dirender), `LoginForm` (tombol "Masuk dengan Google", status memproses, pesan penolakan/galat), halaman `/login`, dan tombol Keluar beserta email pemilik di footer sidebar/sheet `AppShell`.
+- Layout dan rute: `/login` di Mode Lokal dialihkan server-side ke `/`; dasbor dan ruang kerja dibungkus `RouteGuard`; `AuthProvider` membungkus `ToastProvider` dan `AppShell`.
+
+Verifikasi:
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run test:run` (16 file, 191 tes lulus), `npm run build` (Mode Lokal) lulus.
+- `npm run build` dengan lima env dummy (Mode Firebase) lulus dan menghasilkan rute `/`, `/login`, `/proyek/[id]`.
+- Smoke Chrome headless Mode Lokal (1280 dan 360 px): dasbor tanpa login, banner/indikator Mode Lokal, buat proyek dan bertahan setelah refresh, `/login` dialihkan ke dasbor, tidak ada loading auth yang tertahan, tanpa overflow dan tanpa error console/runtime.
+- Smoke Chrome headless Mode Firebase dengan konfigurasi dummy tanpa kredensial: `/` dan `/proyek/tidak-ada` dialihkan ke `/login`, formulir login tampil dengan tombol minimal 44 px, tanpa overflow pada 360 px, tidak ada konten dasbor/ruang kerja yang bocor sebelum autentikasi, tanpa error runtime.
+- Belum diverifikasi live: login Google sungguhan, penolakan akun non-pemilik nyata, persistensi sesi setelah refresh, serta baca/tulis Firestore dengan Rules terpasang (memerlukan proyek Firebase dan kredensial pemilik). Daftar periksa manual ada di `README.md`.
+
+## Fase 7 — Issue #7 (selesai, menunggu verifikasi pengguna)
+
+Yang dikerjakan:
+
+- `README.md` berbahasa Indonesia: prasyarat, cara menjalankan Mode Lokal, urutan penyiapan Firebase (proyek, aplikasi web, Google provider, authorized domains, Firestore, Rules dengan email pemilik), pengisian env lokal, pembuatan repo GitHub privat, impor dan deploy Vercel beserta env, format data dan keamanan, troubleshooting, serta daftar periksa manual Mode Firebase.
+- `.env.example` hanya memuat lima variabel `NEXT_PUBLIC_*` dengan placeholder, tanpa nilai asli.
+- `.gitignore` menambahkan `.vercel/`; aturan `.env*` dan pengecualian `!.env.example` tetap berlaku.
+- Cuplikan Rules di README disamakan dengan `firestore.rules`.
+
+Verifikasi:
+
+- Nama env di README dan `.env.example` cocok dengan `lib/config/mode.ts`; tidak ada em dash/en dash pada README dan `.env.example`.
+- `git check-ignore -v .env.local .env .env.example` mengonfirmasi `.env` dan `.env.local` terabaikan sedangkan `.env.example` tidak; isi `.env` tidak dibaca.
+
 ## Berikutnya
 
-Fase 6 (Issue #6): login Google dan Firestore khusus Pemilik (termasuk Rules berbasis email pemilik dan adaptor Firestore). Menunggu persetujuan eksplisit sebelum dikerjakan.
+Fase 8 (Issue #8): responsif, aksesibilitas, dan verifikasi rilis. Menunggu persetujuan eksplisit sebelum dikerjakan.

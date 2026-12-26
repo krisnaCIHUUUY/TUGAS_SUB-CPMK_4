@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Menu, X } from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
 import { MODE_OPERASI } from "@/lib/config/mode";
+import { useAuth, type PenggunaAuth } from "@/components/auth/AuthProvider";
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
+import { useToast } from "@/components/ui/ToastProvider";
 import { LocalModeBanner } from "./LocalModeBanner";
 import { ModeIndicator } from "./ModeIndicator";
 
@@ -24,7 +27,17 @@ function Merek({ ringkas = false }: { ringkas?: boolean }) {
   );
 }
 
-function KontenSidebar({ onNavigasi }: { onNavigasi?: () => void }) {
+function KontenSidebar({
+  onNavigasi,
+  pengguna,
+  sedangKeluar,
+  onKeluar,
+}: {
+  onNavigasi?: () => void;
+  pengguna: PenggunaAuth | null;
+  sedangKeluar: boolean;
+  onKeluar: () => void;
+}) {
   const pathname = usePathname();
   const aktif = pathname === "/" || pathname.startsWith("/proyek");
 
@@ -34,7 +47,10 @@ function KontenSidebar({ onNavigasi }: { onNavigasi?: () => void }) {
         <Merek />
       </div>
 
-      <nav aria-label="Navigasi utama" className="flex-1 px-4 py-5">
+      <nav
+        aria-label="Navigasi utama"
+        className="min-h-0 flex-1 overflow-y-auto px-4 py-5"
+      >
         <p className="px-3 text-xs font-semibold text-ink-soft">Ruang kerja</p>
         <Link
           href="/"
@@ -67,6 +83,27 @@ function KontenSidebar({ onNavigasi }: { onNavigasi?: () => void }) {
             ? "Data tersimpan di Cloud Firestore dan hanya dapat diakses pemilik."
             : "Data hanya tersimpan di browser ini dan tidak disinkronkan."}
         </p>
+
+        {MODE_OPERASI === "firebase" && pengguna ? (
+          <div className="mt-4 border-t border-rule pt-4">
+            <p className="text-xs font-semibold text-ink-soft">Akun pemilik</p>
+            {pengguna.email ? (
+              <p className="mt-1 break-all text-sm font-medium text-ink">
+                {pengguna.email}
+              </p>
+            ) : null}
+            <Button
+              variant="secondary"
+              onClick={onKeluar}
+              disabled={sedangKeluar}
+              aria-busy={sedangKeluar ? "true" : undefined}
+              className="mt-3 w-full"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              {sedangKeluar ? "Keluar…" : "Keluar"}
+            </Button>
+          </div>
+        ) : null}
       </footer>
     </div>
   );
@@ -76,10 +113,24 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menuTerbuka, setMenuTerbuka] = useState(false);
   const refTombolMenu = useRef<HTMLButtonElement>(null);
   const refSheet = useRef<HTMLDivElement>(null);
+  const { pengguna, sedangKeluar, keluar } = useAuth();
+  const { tampilToast } = useToast();
 
   function tutupMenu(kembalikanFokus = true) {
     setMenuTerbuka(false);
     if (kembalikanFokus) refTombolMenu.current?.focus();
+  }
+
+  async function tanganiKeluar() {
+    try {
+      await keluar();
+      tutupMenu(false);
+    } catch (error) {
+      tampilToast(
+        error instanceof Error ? error.message : "Gagal keluar. Coba lagi.",
+        "galat",
+      );
+    }
   }
 
   useEffect(() => {
@@ -132,7 +183,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-rule bg-white lg:block">
-        <KontenSidebar />
+        <KontenSidebar
+          pengguna={pengguna}
+          sedangKeluar={sedangKeluar}
+          onKeluar={() => {
+            void tanganiKeluar();
+          }}
+        />
       </aside>
 
       {menuTerbuka ? (
@@ -160,7 +217,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <KontenSidebar onNavigasi={() => tutupMenu(false)} />
+              <KontenSidebar
+                onNavigasi={() => tutupMenu(false)}
+                pengguna={pengguna}
+                sedangKeluar={sedangKeluar}
+                onKeluar={() => {
+                  void tanganiKeluar();
+                }}
+              />
             </div>
           </div>
         </div>
