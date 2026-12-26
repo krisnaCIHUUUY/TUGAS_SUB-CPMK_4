@@ -8,7 +8,7 @@ Diperbarui: 2026-12-26
 |---|---|---|---|
 | 1 | Fondasi aplikasi + dasbor proyek Mode Lokal | #1 | Selesai, diverifikasi pengguna |
 | 2 | Kriteria, bobot, ringkasan langsung, Simpan Perubahan | #2 | Selesai, diverifikasi pengguna |
-| 3 | Supplier, matriks nilai, status kelengkapan | #3 | Selesai, menunggu verifikasi pengguna |
+| 3 | Supplier, matriks nilai, status kelengkapan | #3 | Selesai, diverifikasi pengguna |
 | 4 | Mesin TOPSIS + tab Perhitungan & Ranking | #4 | Belum mulai |
 | 5 | Template dan impor XLSX | #5 | Belum mulai |
 | 6 | Login Google + Firestore khusus Pemilik | #6 | Belum mulai |
@@ -81,7 +81,7 @@ Verifikasi:
 - Belum ada tes E2E browser permanen (sesuai PRD §15).
 - Diverifikasi pengguna pada 2026-12-26.
 
-## Fase 3 — Issue #3 (selesai, menunggu verifikasi pengguna)
+## Fase 3 — Issue #3 (selesai, diverifikasi pengguna)
 
 Yang dikerjakan:
 
@@ -97,6 +97,7 @@ Verifikasi:
 - `npm run lint`, `npx tsc --noEmit`, `npm run test:run` (9 file, 105 tes lulus), `npm run build` lulus.
 - Smoke Chrome headless build produksi 1280, 768, dan 360 px: CRUD supplier dengan validasi nama kosong/duplikat dan konfirmasi hapus, matriks nilai dengan validasi teks/negatif inline dan blokir simpan, nilai 0 tetap terhitung terisi, status kelengkapan akurat saat tambah/hapus kriteria, navigasi keyboard Tab/Shift+Tab/panah/Enter, gulir horizontal tabel tanpa overflow halaman, simpan bertahan setelah refresh, empty state dan prasyarat tab Perhitungan, tanpa error console/runtime.
 - Delivery Gate `antislop-ui` lulus untuk UI baru; belum ada tes E2E browser permanen (sesuai PRD §15).
+- Diverifikasi pengguna pada 2026-12-26.
 
 ## Berikutnya
 
