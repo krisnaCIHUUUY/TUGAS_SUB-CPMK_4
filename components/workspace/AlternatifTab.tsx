@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { SupplierList } from "./SupplierList";
 import { ValueMatrix } from "./ValueMatrix";
 import { useWorkspace } from "./WorkspaceProvider";
+import { XlsxActions } from "./XlsxActions";
 
 interface AlternatifTabProps {
   onPindahTab: (tab: "kriteria" | "alternatif") => void;
@@ -21,19 +22,38 @@ export function AlternatifTab({ onPindahTab }: AlternatifTabProps) {
   if (!state) return null;
   const { kriteria, alternatif } = state.salinan;
 
+  const panelXlsx = (
+    <section
+      aria-label="Data XLSX"
+      className="flex flex-col gap-4 rounded-lg border border-rule bg-plum-50/50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+    >
+      <div className="min-w-0">
+        <h2 className="text-sm font-semibold text-ink">Impor Data XLSX</h2>
+        <p className="mt-1 max-w-xl text-xs leading-relaxed text-ink-soft">
+          Unduh template berisi contoh format, atau impor file .xlsx untuk
+          mengganti daftar kriteria dan menambah atau memperbarui supplier.
+        </p>
+      </div>
+      <XlsxActions />
+    </section>
+  );
+
   if (kriteria.length === 0) {
     return (
-      <div className="max-w-xl">
-        <h2 className="text-lg font-semibold tracking-tight text-ink">
-          Belum ada kriteria
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-          Matriks nilai membutuhkan minimal satu kriteria sebagai kolom
-          penilaian. Tambahkan kriteria beserta tipe dan bobotnya lebih dulu.
-        </p>
-        <Button className="mt-6" onClick={() => onPindahTab("kriteria")}>
-          Buka Tab Kriteria &amp; Bobot
-        </Button>
+      <div className="space-y-8">
+        {panelXlsx}
+        <div className="max-w-xl">
+          <h2 className="text-lg font-semibold tracking-tight text-ink">
+            Belum ada kriteria
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+            Matriks nilai membutuhkan minimal satu kriteria sebagai kolom
+            penilaian. Tambahkan kriteria beserta tipe dan bobotnya lebih dulu.
+          </p>
+          <Button className="mt-6" onClick={() => onPindahTab("kriteria")}>
+            Buka Tab Kriteria &amp; Bobot
+          </Button>
+        </div>
       </div>
     );
   }
@@ -51,6 +71,7 @@ export function AlternatifTab({ onPindahTab }: AlternatifTabProps) {
 
   return (
     <div className="space-y-8">
+      {panelXlsx}
       <SupplierList />
 
       {alternatif.length > 0 ? (

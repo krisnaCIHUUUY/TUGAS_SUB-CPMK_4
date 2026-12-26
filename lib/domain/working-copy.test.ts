@@ -159,6 +159,35 @@ describe("reducerSalinanKerja", () => {
     expect(state.tersimpan).toEqual(proyekAwal());
   });
 
+  it("impor berhasil menjadikan proyek tersimpan sebagai salinan kerja bersih", () => {
+    let state = buatStateSalinanKerja(proyekAwal());
+    state = reducerSalinanKerja(state, {
+      type: "ketikNilai",
+      supplierId: "s1",
+      kriteriaId: "k1",
+      teks: "abc",
+    });
+    state = reducerSalinanKerja(state, { type: "mulaiSimpan" });
+    const hasilImpor: Proyek = {
+      ...proyekAwal(),
+      kriteria: [{ id: "k2", nama: "Kualitas", tipe: "benefit", bobot: 1 }],
+      alternatif: [{ id: "s1", nama: "Supplier A", nilai: { k2: 4 } }],
+      diperbaruiPada: "2026-03-01T00:00:00.000Z",
+    };
+
+    state = reducerSalinanKerja(state, {
+      type: "imporBerhasil",
+      proyek: hasilImpor,
+    });
+
+    expect(state.salinan).toEqual(hasilImpor);
+    expect(state.tersimpan).toEqual(hasilImpor);
+    expect(state.dirty).toBe(false);
+    expect(state.sedangMenyimpan).toBe(false);
+    expect(state.galatSimpan).toBeNull();
+    expect(state.draftNilai).toEqual({});
+  });
+
   it("perubahan selama penyimpanan tidak hilang saat simpan berhasil", () => {
     let state = buatStateSalinanKerja(proyekAwal());
     state = reducerSalinanKerja(state, { type: "mulaiSimpan" });

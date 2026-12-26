@@ -22,6 +22,8 @@ import {
   type StateSalinanKerja,
 } from "@/lib/domain/working-copy";
 import { getRepositori } from "@/lib/storage";
+import { buatRencanaImpor } from "@/lib/xlsx/plan";
+import type { DataImporXlsx } from "@/lib/xlsx/types";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export type StatusRuangKerja = "memuat" | "siap" | "tidakDitemukan" | "galat";
@@ -40,6 +42,7 @@ interface WorkspaceContextValue {
   ketikNilai: (supplierId: string, kriteriaId: string, teks: string) => void;
   rapikanNilai: (supplierId: string, kriteriaId: string) => void;
   simpan: () => Promise<void>;
+  terapkanImpor: (data: DataImporXlsx) => Promise<void>;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -213,6 +216,30 @@ export function WorkspaceProvider({
     }
   }, [tampilToast, terapkanAksi]);
 
+  const terapkanImpor = useCallback(
+    async (data: DataImporXlsx) => {
+      const saatIni = refState.current;
+      if (!saatIni) {
+        throw new Error("Proyek belum siap. Tutup dialog lalu coba lagi.");
+      }
+
+      const rencana = buatRencanaImpor(saatIni.tersimpan, data);
+      try {
+        const repo = getRepositori();
+        const proyekTersimpan = await repo.simpan(rencana.proyekHasil);
+        terapkanAksi({ type: "imporBerhasil", proyek: proyekTersimpan });
+        tampilToast("Impor berhasil diterapkan dan disimpan.", "sukses");
+      } catch (e) {
+        const pesan =
+          e instanceof Error && e.message
+            ? e.message
+            : "Terjadi kesalahan saat menyimpan hasil impor.";
+        throw new Error(pesan);
+      }
+    },
+    [tampilToast, terapkanAksi],
+  );
+
   const nilai = useMemo<WorkspaceContextValue>(
     () => ({
       status,
@@ -228,6 +255,7 @@ export function WorkspaceProvider({
       ketikNilai,
       rapikanNilai,
       simpan,
+      terapkanImpor,
     }),
     [
       status,
@@ -243,6 +271,7 @@ export function WorkspaceProvider({
       ketikNilai,
       rapikanNilai,
       simpan,
+      terapkanImpor,
     ],
   );
 

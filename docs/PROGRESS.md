@@ -9,8 +9,8 @@ Diperbarui: 2026-12-26
 | 1 | Fondasi aplikasi + dasbor proyek Mode Lokal | #1 | Selesai, diverifikasi pengguna |
 | 2 | Kriteria, bobot, ringkasan langsung, Simpan Perubahan | #2 | Selesai, diverifikasi pengguna |
 | 3 | Supplier, matriks nilai, status kelengkapan | #3 | Selesai, diverifikasi pengguna |
-| 4 | Mesin TOPSIS + tab Perhitungan & Ranking | #4 | Belum mulai |
-| 5 | Template dan impor XLSX | #5 | Belum mulai |
+| 4 | Mesin TOPSIS + tab Perhitungan & Ranking | #4 | Selesai, diverifikasi pengguna |
+| 5 | Template dan impor XLSX | #5 | Selesai, diverifikasi pengguna |
 | 6 | Login Google + Firestore khusus Pemilik | #6 | Belum mulai |
 | 7 | README setup Firebase/env/Vercel + `.env.example` | #7 | Belum mulai |
 | 8 | Responsif, aksesibilitas, verifikasi rilis | #8 | Belum mulai |
@@ -99,6 +99,40 @@ Verifikasi:
 - Delivery Gate `antislop-ui` lulus untuk UI baru; belum ada tes E2E browser permanen (sesuai PRD §15).
 - Diverifikasi pengguna pada 2026-12-26.
 
+## Fase 4 — Issue #4 (selesai, diverifikasi pengguna)
+
+Yang dikerjakan:
+
+- Formatter angka bersama (`lib/format/angka.ts`): tampilan 4 desimal dengan titik desimal tanpa pemisah ribuan, `-0.0000` dinormalkan menjadi `0.0000`; semua perhitungan tetap presisi penuh.
+- Mesin TOPSIS murni (`lib/topsis/types.ts`, `engine.ts`, `index.ts`): `hitungTopsis(proyek)` mengembalikan prasyarat, peringatan, 8 langkah (bobot relatif, matriks X, normalisasi R, matriks berbobot Y, A⁺/A⁻, jarak D⁺/D⁻, nilai preferensi V, ranking), serta ranking akhir. Bila prasyarat belum lengkap atau bobot tidak valid, hasil hanya checklist kekurangan tanpa ranking parsial.
+- Kasus tepi: total bobot di luar `0.0001` tetap dinormalkan dengan peringatan; kolom nol menghasilkan `rᵢⱼ = 0` dengan peringatan menyebut nama kriteria; `D⁺ + D⁻ = 0` menghasilkan `Vᵢ = 0` dengan catatan; nilai V sama persis memakai peringkat kompetisi (mis. 1, 1, 3) dan urutan tampil nama supplier menaik. Tabel tiap langkah memuat nilai 4 desimal dan substitusi angka.
+- UI dipindah ke `components/perhitungan/`: `PerhitunganTab` (banner perubahan belum tersimpan + prasyarat/checklist atau hasil), `RankingSummary` di atas kartu langkah, `StepAccordion` (8 kartu awalnya tertutup, tombol `aria-expanded`/`aria-controls`, panel `role="region"`), `StepTable` dalam wadah gulir horizontal, dan `PrerequisitesChecklist` dengan tombol pindah tab. File placeholder lama di `components/workspace/` dihapus.
+
+Verifikasi:
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run test:run` (14 file, 159 tes lulus setelah Fase 5), `npm run build` lulus.
+- Tes mesin `lib/topsis/engine.test.ts` dan formatter `lib/format/angka.test.ts` (25 tes): contoh acuan manual benefit/cost sampai 4 desimal, total bobot ≠ 1, kolom nol, `D⁺ = D⁻ = 0`, seri (1, 1, 3) dengan urutan nama, seluruh prasyarat belum lengkap, bobot tidak valid, dan performa 50 supplier × 20 kriteria.
+- Smoke Chrome headless build produksi 1280 dan 360 px: ringkasan ranking cocok hitungan manual, 8 kartu awalnya tertutup dan bisa dibuka-tutup, isi tabel/rumus/substitusi, banner dirty dan perhitungan memakai salinan kerja, prasyarat tanpa ranking parsial, peringatan bobot/kolom nol/D⁺+D⁻/seri, tabel lebar menggulir di wadahnya tanpa overflow halaman, tanpa error console/runtime.
+- Delivery Gate `antislop-ui` lulus untuk UI baru; belum ada tes E2E browser permanen (sesuai PRD §15).
+- Diverifikasi pengguna pada 2026-12-26.
+
+## Fase 5 — Issue #5 (selesai, diverifikasi pengguna)
+
+Yang dikerjakan:
+
+- Pipeline XLSX murni (`lib/xlsx/`): `types.ts`, `validate.ts` (validasi grid per sel dengan referensi alamat seperti `C2`), `read.ts` (hanya `.xlsx` dan sheet pertama, cek tanda ZIP agar file rusak/teks acak ditolak), `template.ts` (template contoh 3 kriteria + 2 supplier dan unduhan `.xlsx` di browser), `plan.ts` (rencana/pratinjau), dan `apply.ts` (penerapan ke dokumen proyek tanpa mutasi input).
+- Aturan impor: kriteria file menggantikan seluruh kriteria proyek; nama sama (trim, case-insensitive) mempertahankan `id` dan mengambil data file; kriteria baru mendapat `id` baru; kriteria yang hilang dihapus beserta kunci nilainya dari semua supplier. Supplier dengan nama sama mempertahankan `id` dan nama proyek lalu nilainya diganti; supplier baru ditambahkan; supplier proyek yang tidak ada di file dibiarkan dan dapat menjadi belum lengkap untuk kriteria baru. Sel nilai kosong diperbolehkan sebagai belum diisi, bukan `0`. Satu kesalahan saja memblokir penerapan.
+- Integrasi UI: `components/workspace/XlsxActions.tsx` (tombol `Unduh Template` dan `Impor XLSX`) dipasang di `AlternatifTab` termasuk saat belum ada kriteria; `components/xlsx/ImportDialog.tsx` bertahap pilih file → memproses → daftar galat per sel atau pratinjau (kriteria ditambah/diperbarui/dihapus, supplier ditambah/diperbarui/dibiarkan, status belum lengkap) → konfirmasi. Bila salinan kerja dirty, dialog menjelaskan suntingan belum tersimpan akan dibuang.
+- `WorkspaceProvider.terapkanImpor` menghitung ulang rencana dari data tersimpan terbaru, menyimpan langsung lewat repositori aktif, lalu aksi reducer `imporBerhasil` menjadikan hasil tersimpan sebagai salinan kerja bersih. Bila penyimpanan gagal, salinan kerja dan data tersimpan tidak berubah, dialog menampilkan galat dan tombol Coba Simpan Lagi.
+- Tes `lib/xlsx/*.test.ts` + `working-copy.test.ts`: validasi semua aturan dan galat per sel, skenario tambah/ubah/hapus kriteria dan supplier, sel kosong, template round-trip, file rusak/bukan `.xlsx` ditolak tanpa mutasi.
+
+Verifikasi:
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run test:run` (14 file, 159 tes lulus), `npm run build` lulus.
+- Smoke Chrome headless build produksi 1280 dan 360 px: unduh template menghasilkan file sesuai kontrak, file invalid menampilkan galat per sel (`B2`, `B3`, `B4`, `C4`, `A5`) tanpa mengubah data, file `.txt` dan `.xlsx` rusak ditolak, suntingan salinan kerja tetap utuh setelah impor gagal, impor template pada proyek dirty menampilkan pratinjau lengkap lalu membuang suntingan dan menyimpan langsung, ID kriteria/supplier yang cocok dipertahankan, supplier yang dibiarkan menjadi belum lengkap, hasil bertahan setelah refresh, impor template ke proyek kosong berhasil tanpa galat, impor ulang file sama melaporkan tidak ada perubahan, dialog muat di 360 px, Esc menutup dialog dan mengembalikan fokus ke tombol pemicu, tanpa error console/runtime.
+- Delivery Gate `antislop-ui` lulus untuk UI baru; belum ada tes E2E browser permanen (sesuai PRD §15).
+- Diverifikasi pengguna pada 2026-12-26.
+
 ## Berikutnya
 
-Fase 4 (Issue #4): mesin TOPSIS 8 langkah dan tab Perhitungan & Ranking. Menunggu persetujuan eksplisit sebelum dikerjakan.
+Fase 6 (Issue #6): login Google dan Firestore khusus Pemilik (termasuk Rules berbasis email pemilik dan adaptor Firestore). Menunggu persetujuan eksplisit sebelum dikerjakan.

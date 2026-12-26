@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/components/ui/cn";
 import { AlternatifTab } from "./AlternatifTab";
 import { CriteriaTab } from "./CriteriaTab";
-import { PerhitunganTab } from "./PerhitunganTab";
+import { PerhitunganTab } from "@/components/perhitungan/PerhitunganTab";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
 import { WorkspaceHeader } from "./WorkspaceHeader";
 import { useWorkspace, WorkspaceProvider } from "./WorkspaceProvider";

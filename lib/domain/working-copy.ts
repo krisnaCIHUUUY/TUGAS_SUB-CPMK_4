@@ -47,7 +47,8 @@ export type AksiSalinanKerja =
   | { type: "rapikanNilai"; supplierId: string; kriteriaId: string }
   | { type: "mulaiSimpan" }
   | { type: "simpanBerhasil"; proyek: Proyek; salinanTersimpan: Proyek }
-  | { type: "simpanGagal"; pesan: string };
+  | { type: "simpanGagal"; pesan: string }
+  | { type: "imporBerhasil"; proyek: Proyek };
 
 function kanonik(proyek: Proyek): string {
   return JSON.stringify({
@@ -232,6 +233,8 @@ export function reducerSalinanKerja(
     }
     case "simpanGagal":
       return { ...state, sedangMenyimpan: false, galatSimpan: aksi.pesan };
+    case "imporBerhasil":
+      return buatStateSalinanKerja(aksi.proyek);
   }
 }
 
