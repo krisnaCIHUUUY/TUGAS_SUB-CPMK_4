@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { LayoutDashboard, Menu, Sparkles, X } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Menu, X } from "lucide-react";
 import { MODE_OPERASI } from "@/lib/config/mode";
 import { cn } from "@/components/ui/cn";
 import { LocalModeBanner } from "./LocalModeBanner";
@@ -11,16 +11,15 @@ import { ModeIndicator } from "./ModeIndicator";
 
 function Merek({ ringkas = false }: { ringkas?: boolean }) {
   return (
-    <div className="flex min-w-0 items-center gap-3">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-sm">
-        <Sparkles className="h-5 w-5" aria-hidden="true" />
-      </div>
-      <div className="min-w-0">
-        <p className="truncate text-sm font-bold tracking-tight text-slate-950">SPK TOPSIS</p>
-        {!ringkas ? (
-          <p className="truncate text-xs text-slate-500">Seleksi Supplier Kosmetik</p>
-        ) : null}
-      </div>
+    <div className="min-w-0">
+      <p className="truncate text-[15px] font-bold tracking-tight text-ink">
+        SPK <span className="text-plum-700">TOPSIS</span>
+      </p>
+      {!ringkas ? (
+        <p className="mt-0.5 truncate text-xs leading-relaxed text-ink-soft">
+          Seleksi Supplier Kosmetik
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -31,52 +30,91 @@ function KontenSidebar({ onNavigasi }: { onNavigasi?: () => void }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="px-5 py-5">
+      <div className="border-b border-rule px-6 py-6">
         <Merek />
       </div>
 
-      <nav aria-label="Navigasi utama" className="flex-1 px-3 py-2">
+      <nav aria-label="Navigasi utama" className="flex-1 px-4 py-5">
+        <p className="px-3 text-xs font-semibold text-ink-soft">Ruang kerja</p>
         <Link
           href="/"
           onClick={onNavigasi}
           aria-current={aktif ? "page" : undefined}
           className={cn(
-            "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500",
+            "mt-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-600 focus-visible:ring-offset-2",
             aktif
-              ? "bg-violet-50 text-violet-800"
-              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+              ? "bg-plum-50 font-semibold text-plum-800"
+              : "font-medium text-ink-soft hover:bg-canvas hover:text-ink",
           )}
         >
-          <LayoutDashboard className="h-5 w-5 shrink-0" aria-hidden="true" />
-          Dasbor Proyek
+          <span>Dasbor Proyek</span>
+          {aktif ? (
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 rounded-full bg-plum-600"
+            />
+          ) : null}
         </Link>
       </nav>
 
-      <div className="border-t border-slate-100 p-4">
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-400">
-          Mode penyimpanan
-        </p>
-        <ModeIndicator />
-        <p className="mt-2.5 text-xs leading-relaxed text-slate-500">
+      <footer className="border-t border-rule px-6 py-5">
+        <p className="text-xs font-semibold text-ink-soft">Mode penyimpanan</p>
+        <div className="mt-2.5">
+          <ModeIndicator />
+        </div>
+        <p className="mt-3 text-xs leading-relaxed text-ink-soft">
           {MODE_OPERASI === "firebase"
             ? "Data tersimpan di Cloud Firestore dan hanya dapat diakses pemilik."
             : "Data hanya tersimpan di browser ini dan tidak disinkronkan."}
         </p>
-      </div>
+      </footer>
     </div>
   );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [menuTerbuka, setMenuTerbuka] = useState(false);
+  const refTombolMenu = useRef<HTMLButtonElement>(null);
+  const refSheet = useRef<HTMLDivElement>(null);
+
+  function tutupMenu(kembalikanFokus = true) {
+    setMenuTerbuka(false);
+    if (kembalikanFokus) refTombolMenu.current?.focus();
+  }
 
   useEffect(() => {
     if (!menuTerbuka) return;
     const overflowAsli = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuTerbuka(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuTerbuka(false);
+        refTombolMenu.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const sheet = refSheet.current;
+      if (!sheet) return;
+      const fokusable = Array.from(
+        sheet.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
+      );
+      if (fokusable.length === 0) return;
+
+      const pertama = fokusable[0];
+      const terakhir = fokusable[fokusable.length - 1];
+      const aktif = document.activeElement;
+      if (event.shiftKey && (aktif === pertama || !sheet.contains(aktif))) {
+        event.preventDefault();
+        terakhir.focus();
+      } else if (!event.shiftKey && (aktif === terakhir || !sheet.contains(aktif))) {
+        event.preventDefault();
+        pertama.focus();
+      }
     };
+
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
@@ -85,15 +123,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [menuTerbuka]);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-canvas text-ink">
       <a
         href="#konten-utama"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-xl focus:bg-violet-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-plum-700 focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"
       >
         Lewati ke konten utama
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200 bg-white lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-rule bg-white lg:block">
         <KontenSidebar />
       </aside>
 
@@ -101,10 +139,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="fixed inset-0 z-40 lg:hidden">
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"
-            onClick={() => setMenuTerbuka(false)}
+            className="absolute inset-0 bg-slate-950/45"
+            onClick={() => tutupMenu()}
           />
           <div
+            ref={refSheet}
+            id="menu-navigasi"
             role="dialog"
             aria-modal="true"
             aria-label="Menu navigasi"
@@ -113,29 +153,32 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               autoFocus
-              onClick={() => setMenuTerbuka(false)}
+              onClick={() => tutupMenu()}
               aria-label="Tutup menu"
-              className="absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+              className="absolute right-3 top-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-plum-50 hover:text-plum-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-600 focus-visible:ring-offset-2"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <KontenSidebar onNavigasi={() => setMenuTerbuka(false)} />
+              <KontenSidebar onNavigasi={() => tutupMenu(false)} />
             </div>
           </div>
         </div>
       ) : null}
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-rule bg-white px-4 lg:hidden">
           <button
+            ref={refTombolMenu}
             type="button"
             onClick={() => setMenuTerbuka(true)}
             aria-label="Buka menu navigasi"
             aria-expanded={menuTerbuka}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+            aria-controls="menu-navigasi"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-ink-soft transition-colors hover:bg-plum-50 hover:text-plum-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-600 focus-visible:ring-offset-2"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
+            Menu
           </button>
           <div className="min-w-0 flex-1">
             <Merek ringkas />
@@ -145,7 +188,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main
           id="konten-utama"
-          className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+          className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10"
         >
           {MODE_OPERASI === "lokal" ? <LocalModeBanner /> : null}
           {children}

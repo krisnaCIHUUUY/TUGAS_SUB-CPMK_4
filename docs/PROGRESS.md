@@ -1,6 +1,6 @@
 # PROGRESS — SPK TOPSIS Seleksi Supplier Kosmetik
 
-Diperbarui: 2026-12-25
+Diperbarui: 2026-12-26
 
 ## Status fase
 
@@ -62,6 +62,24 @@ Catatan dan batasan:
 - Guard saat ini mencegat klik tautan internal same-origin dan `beforeunload` (reload/tutup tab); tombol back/forward browser belum dicegat (ditandai `shortcut:` di `UnsavedChangesGuard`, ditinjau ulang bila blocker router Next.js tersedia).
 - UI supplier belum ada; uji dampak hapus kriteria menyiapkan `alternatif` sementara langsung di data uji browser, bukan fitur aplikasi. Fase 3 akan menggantinya dengan UI supplier.
 - Toast sukses/gagal dan status header memakai `role="status"`/`role="alert"`; tidak ada perubahan skema data atau dependensi baru.
+
+## Redesain UI (antislop-ui)
+
+Yang dikerjakan:
+
+- Menyesuaikan seluruh tampilan dengan arah visual PRD §8: tema terang dashboard admin, kanvas warm-neutral, aksen plum bernuansa kosmetik, kartu putih datar, badge benefit hijau (`sage`) dan cost amber (`ochre`), serta tipografi Plus Jakarta Sans lewat `next/font/google`.
+- Menetapkan token warna, radius, fokus, kursor, dan `prefers-reduced-motion` di `app/globals.css`; radius bertingkat (`rounded-xl` untuk kartu/dialog, `rounded-lg` untuk kontrol/panel, `rounded-md` untuk badge) dan bayangan hanya untuk overlay (dialog, toast, sheet menu ponsel).
+- Mendesain ulang kerangka aplikasi: sidebar desktop, sheet menu ponsel dengan focus trap, Esc, dan pengembalian fokus, skip link, banner Mode Lokal, serta indikator mode di sidebar dan header ponsel.
+- Menyelaraskan komponen bersama (`Button`, `Card`, `Badge`, `Input`/`Textarea`, `Dialog`, `ToastProvider`, `Skeleton`) dan layar dasbor/ruang kerja: tab bernomor `01/02/03` sebagai motif alur, form kriteria sebagai pita flush di dalam kartu, ringkasan bobot dalam satu panel tanpa scrollbar internal, serta state kosong/loading/galat dan fokus ke field tidak valid.
+- Tidak menambah dependensi, tidak mengubah skema data atau perilaku domain; tab Alternatif & Nilai serta Perhitungan & Ranking tetap placeholder.
+
+Verifikasi:
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run test:run` (6 file, 72 tes lulus), `npm run build` lulus.
+- Smoke Chrome headless pada build produksi di 1280, 768, dan 360 px: alur proyek (buat, validasi kosong, ubah, hapus batal/konfirmasi, buka, data rusak + Coba Lagi, rute proyek tak dikenal), menu ponsel, alur kriteria & bobot, gagal simpan + Coba Lagi, guard perubahan belum tersimpan, `beforeunload`, tanpa overflow horizontal, kontrol utama ≥ 44 px, dan tanpa console error runtime.
+- Delivery Gate `antislop-ui` lulus untuk keempat blok dan UI Skill Checklist.
+- Belum ada tes E2E browser permanen (sesuai PRD §15).
+- Diverifikasi pengguna pada 2026-12-26.
 
 ## Berikutnya
 

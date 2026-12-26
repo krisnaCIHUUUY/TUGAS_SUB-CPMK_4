@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import type { Proyek, ProyekInput } from "@/lib/domain/proyek";
 import { validasiProyek } from "@/lib/domain/proyek";
 import { Button } from "@/components/ui/Button";
@@ -22,12 +22,16 @@ export function FormProyekDialog({ proyek, onClose, onSimpan }: FormProyekDialog
   const [errors, setErrors] = useState<{ nama?: string }>({});
   const [galatSimpan, setGalatSimpan] = useState<string | null>(null);
   const [menyimpan, setMenyimpan] = useState(false);
+  const refNama = useRef<HTMLInputElement>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const hasil = validasiProyek({ nama, deskripsi });
     setErrors(hasil.errors);
-    if (!hasil.valid) return;
+    if (!hasil.valid) {
+      refNama.current?.focus();
+      return;
+    }
 
     setMenyimpan(true);
     setGalatSimpan(null);
@@ -66,6 +70,7 @@ export function FormProyekDialog({ proyek, onClose, onSimpan }: FormProyekDialog
     >
       <form id={ID_FORM} onSubmit={handleSubmit} noValidate className="space-y-4">
         <Input
+          ref={refNama}
           label="Nama proyek"
           required
           value={nama}
@@ -88,7 +93,7 @@ export function FormProyekDialog({ proyek, onClose, onSimpan }: FormProyekDialog
         {galatSimpan ? (
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800"
+            className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-900"
           >
             {galatSimpan}
           </div>

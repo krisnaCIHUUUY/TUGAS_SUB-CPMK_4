@@ -7,7 +7,7 @@ import {
 import { cn } from "./cn";
 
 const kelasField =
-  "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus-visible:border-violet-500 focus-visible:ring-2 focus-visible:ring-violet-200 disabled:cursor-not-allowed disabled:bg-slate-100";
+  "w-full rounded-lg border border-rule-strong bg-white px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-slate-500 focus-visible:border-plum-600 focus-visible:ring-2 focus-visible:ring-plum-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500";
 
 interface KelasUmum {
   label: string;
@@ -26,10 +26,10 @@ export const Input = forwardRef<
 
   return (
     <div className={cn("space-y-1.5", containerClassName)}>
-      <label htmlFor={idInput} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={idInput} className="block text-sm font-medium text-ink">
         {label}
         {props.required && (
-          <span aria-hidden="true" className="ml-0.5 text-rose-600">
+          <span aria-hidden="true" className="ml-0.5 text-rose-700">
             *
           </span>
         )}
@@ -47,7 +47,7 @@ export const Input = forwardRef<
           {error}
         </p>
       ) : hint ? (
-        <p id={idDeskripsi} className="text-xs text-slate-500">
+        <p id={idDeskripsi} className="text-xs leading-relaxed text-ink-soft">
           {hint}
         </p>
       ) : null}
@@ -65,7 +65,7 @@ export const Textarea = forwardRef<
 
   return (
     <div className={cn("space-y-1.5", containerClassName)}>
-      <label htmlFor={idTextarea} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={idTextarea} className="block text-sm font-medium text-ink">
         {label}
       </label>
       <textarea
@@ -86,7 +86,7 @@ export const Textarea = forwardRef<
           {error}
         </p>
       ) : hint ? (
-        <p id={idDeskripsi} className="text-xs text-slate-500">
+        <p id={idDeskripsi} className="text-xs leading-relaxed text-ink-soft">
           {hint}
         </p>
       ) : null}

@@ -6,7 +6,6 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { Check, X } from "lucide-react";
 import {
   apakahTipeKriteria,
   bacaBobot,
@@ -35,7 +34,7 @@ interface CriteriaFormProps {
 }
 
 const kelasSelect =
-  "min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-950 shadow-sm outline-none transition focus-visible:border-violet-500 focus-visible:ring-2 focus-visible:ring-violet-200";
+  "min-h-11 w-full rounded-lg border border-rule-strong bg-white px-3 py-2.5 text-sm text-ink outline-none transition-colors focus-visible:border-plum-600 focus-visible:ring-2 focus-visible:ring-plum-200";
 
 export function CriteriaForm({
   mode,
@@ -77,12 +76,12 @@ export function CriteriaForm({
   return (
     <section
       aria-labelledby={idJudul}
-      className="rounded-xl border border-violet-200 bg-violet-50/40 p-4 sm:p-5"
+      className="-mx-5 -mt-5 mb-6 border-b border-rule bg-plum-50/60 px-5 py-5 sm:-mx-6 sm:-mt-6 sm:px-6 sm:py-6 lg:-mx-8 lg:-mt-8 lg:px-8"
     >
-      <h3 id={idJudul} className="text-sm font-semibold text-slate-950">
+      <h2 id={idJudul} className="text-sm font-semibold text-ink">
         {mode === "tambah" ? "Tambah Kriteria" : "Ubah Kriteria"}
-      </h3>
-      <p className="mt-1 text-xs leading-relaxed text-slate-600">
+      </h2>
+      <p className="mt-1 text-xs leading-relaxed text-ink-soft">
         {mode === "tambah"
           ? "Isi nama, tipe, dan bobot kriteria. ID kriteria baru dibuat otomatis."
           : "ID kriteria tetap sama saat nama, tipe, atau bobot diubah, sehingga nilai supplier tetap terhubung."}
@@ -111,7 +110,7 @@ export function CriteriaForm({
           <div className="space-y-1.5">
             <label
               htmlFor={idTipe}
-              className="block text-sm font-medium text-slate-700"
+              className="block text-sm font-medium text-ink"
             >
               Tipe
             </label>
@@ -144,7 +143,7 @@ export function CriteriaForm({
                 {hasil.errors.tipe}
               </p>
             ) : (
-              <p id={idPetunjukTipe} className="text-xs text-slate-500">
+              <p id={idPetunjukTipe} className="text-xs leading-relaxed text-ink-soft">
                 Benefit: semakin besar semakin baik. Cost: semakin kecil semakin
                 baik.
               </p>
@@ -171,13 +170,11 @@ export function CriteriaForm({
           />
         </div>
 
-        <div className="mt-4 flex flex-col-reverse gap-2 border-t border-violet-100 pt-4 sm:flex-row sm:justify-end">
+        <div className="mt-4 flex flex-col-reverse gap-2 border-t border-plum-200 pt-4 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onBatal}>
-            <X className="h-4 w-4" aria-hidden="true" />
             Batal
           </Button>
           <Button type="submit">
-            <Check className="h-4 w-4" aria-hidden="true" />
             {mode === "tambah" ? "Tambahkan Kriteria" : "Terapkan Perubahan"}
           </Button>
         </div>

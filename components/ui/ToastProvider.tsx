@@ -28,9 +28,15 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const gayaToast: Record<ToastTipe, string> = {
-  sukses: "border-emerald-200 bg-white text-emerald-900",
-  galat: "border-rose-200 bg-white text-rose-900",
-  info: "border-slate-200 bg-white text-slate-800",
+  sukses: "border-sage-100",
+  galat: "border-rose-200",
+  info: "border-rule-strong",
+};
+
+const gayaIkon: Record<ToastTipe, string> = {
+  sukses: "text-sage-700",
+  galat: "text-rose-700",
+  info: "text-plum-700",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -87,17 +93,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={item.id}
               role={item.tipe === "galat" ? "alert" : "status"}
               className={cn(
-                "pointer-events-auto flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg shadow-slate-900/10",
+                "pointer-events-auto flex w-full items-start gap-3 rounded-lg border bg-white px-4 py-2.5 text-sm text-ink shadow-lg shadow-slate-950/10",
                 gayaToast[item.tipe],
               )}
             >
-              <Ikon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-              <p className="min-w-0 flex-1 break-words">{item.pesan}</p>
+              <Ikon
+                className={cn("mt-2.5 h-5 w-5 shrink-0", gayaIkon[item.tipe])}
+                aria-hidden="true"
+              />
+              <p className="min-w-0 flex-1 break-words py-2">{item.pesan}</p>
               <button
                 type="button"
                 onClick={() => hapusToast(item.id)}
                 aria-label="Tutup notifikasi"
-                className="-mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                className="-mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-plum-50 hover:text-plum-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-600 focus-visible:ring-offset-2"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

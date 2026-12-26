@@ -1,7 +1,6 @@
 "use client";
 
 import { useId } from "react";
-import { AlertTriangle } from "lucide-react";
 import { hitungRingkasanBobot } from "@/lib/domain/bobot";
 import { cn } from "@/components/ui/cn";
 
@@ -26,93 +25,94 @@ export function WeightSummary({ kriteria }: WeightSummaryProps) {
   return (
     <section
       aria-labelledby={idJudul}
-      className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5"
+      className="rounded-lg border border-rule bg-plum-50/50 p-4 sm:p-5"
     >
-      <h3 id={idJudul} className="text-sm font-semibold text-slate-950">
+      <h2 id={idJudul} className="text-sm font-semibold text-ink">
         Ringkasan Bobot
-      </h3>
-      <p className="mt-1 text-xs leading-relaxed text-slate-600">
+      </h2>
+      <p className="mt-1 text-xs leading-relaxed text-ink-soft">
         Total B = Σbⱼ dan bobot relatif wⱼ = bⱼ / B diperbarui langsung saat
         bobot diketik.
       </p>
 
       {kriteria.length === 0 ? (
-        <p className="mt-4 rounded-lg border border-dashed border-slate-200 bg-white px-4 py-5 text-sm text-slate-600">
+        <p className="mt-4 text-sm leading-relaxed text-ink-soft">
           Belum ada kriteria untuk dihitung.
         </p>
       ) : (
         <>
-          <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
-            <table className="w-full min-w-[300px] text-left text-sm">
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-left text-sm">
               <caption className="sr-only">
                 Ringkasan bobot mentah dan bobot relatif tiap kriteria
               </caption>
-              <thead className="bg-slate-50 text-xs text-slate-600">
+              <thead className="border-b border-rule-strong/60 text-xs text-ink-soft">
                 <tr>
-                  <th scope="col" className="px-3 py-2 font-semibold">
+                  <th scope="col" className="py-2 pr-2 font-semibold">
                     Kriteria
                   </th>
-                  <th
-                    scope="col"
-                    className="px-3 py-2 text-right font-semibold"
-                  >
+                  <th scope="col" className="py-2 pl-2 text-right font-semibold">
                     bⱼ
                   </th>
-                  <th
-                    scope="col"
-                    className="px-3 py-2 text-right font-semibold"
-                  >
+                  <th scope="col" className="py-2 pl-2 text-right font-semibold">
                     wⱼ
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-rule">
                 {hasil.baris.map((item) => (
-                  <tr
-                    key={item.id}
-                    className={cn(!item.valid && "bg-rose-50/70")}
-                  >
+                  <tr key={item.id} className={cn(!item.valid && "bg-rose-50/70")}>
                     <th
                       scope="row"
-                      className="max-w-[11rem] break-words px-3 py-2.5 text-left font-medium text-slate-800"
+                      className="max-w-[11rem] break-words py-2.5 pr-2 text-left font-medium text-ink"
                     >
                       {item.nama.trim() || "(tanpa nama)"}
                     </th>
                     <td
                       className={cn(
-                        "whitespace-nowrap px-3 py-2.5 text-right tabular-nums",
-                        item.valid
-                          ? "text-slate-800"
-                          : "font-semibold text-rose-700",
+                        "whitespace-nowrap py-2.5 pl-2 text-right tabular-nums",
+                        item.valid ? "text-ink" : "font-semibold text-rose-700",
                       )}
                     >
                       {item.valid ? formatEmpatDesimal(item.bobot) : "tidak valid"}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-slate-800">
-                      {item.bobotRelatif !== null
-                        ? formatEmpatDesimal(item.bobotRelatif)
-                        : "—"}
+                    <td className="whitespace-nowrap py-2.5 pl-2 text-right tabular-nums text-ink">
+                      {item.bobotRelatif !== null ? (
+                        formatEmpatDesimal(item.bobotRelatif)
+                      ) : (
+                        <>
+                          <span aria-hidden="true">-</span>
+                          <span className="sr-only">belum tersedia</span>
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))}
               </tbody>
-              <tfoot className="border-t border-slate-200 bg-slate-50/80">
+              <tfoot className="border-t border-rule-strong/60">
                 <tr>
                   <th
                     scope="row"
-                    className="px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-600"
+                    className="py-2.5 pr-2 text-left text-xs font-semibold text-ink"
                   >
                     Total B
                   </th>
                   <td
                     className={cn(
-                      "whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums",
-                      hasil.total === null ? "text-rose-700" : "text-slate-950",
+                      "whitespace-nowrap py-2.5 pl-2 text-right font-semibold tabular-nums",
+                      hasil.total === null ? "text-rose-700" : "text-ink",
                     )}
                   >
-                    {hasil.total !== null ? formatEmpatDesimal(hasil.total) : "—"}
+                    {hasil.total !== null ? (
+                      formatEmpatDesimal(hasil.total)
+                    ) : (
+                      <>
+                        <span aria-hidden="true">-</span>
+                        <span className="sr-only">belum tersedia</span>
+                      </>
+                    )}
                   </td>
-                  <td className="px-3 py-2.5" />
+                  <td className="py-2.5" />
                 </tr>
               </tfoot>
             </table>
@@ -121,26 +121,18 @@ export function WeightSummary({ kriteria }: WeightSummaryProps) {
           {hasil.peringatanTotal ? (
             <p
               role="status"
-              className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-900"
+              className="mt-3 border-l-2 border-amber-600 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950"
             >
-              <AlertTriangle
-                className="mt-0.5 h-4 w-4 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{hasil.peringatanTotal}</span>
+              {hasil.peringatanTotal}
             </p>
           ) : null}
 
           {hasil.pesanGalat ? (
             <p
               role="alert"
-              className="mt-3 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs leading-relaxed text-rose-900"
+              className="mt-3 border-l-2 border-rose-600 bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-950"
             >
-              <AlertTriangle
-                className="mt-0.5 h-4 w-4 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{hasil.pesanGalat}</span>
+              {hasil.pesanGalat}
             </p>
           ) : null}
         </>
