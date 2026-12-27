@@ -103,7 +103,7 @@ Data disimpan di koleksi `projects`, satu dokumen per proyek.
 ### 6. Memasang Firestore Rules
 
 1. Buka **Build** > **Firestore Database** > tab **Rules**.
-2. Tempel isi `firestore.rules` berikut, ganti `ganti_dengan_email_pemilik` dengan email Google pemilik dalam huruf kecil:
+2. Tempel isi `firestore.rules` di repositori. Untuk email pemilik lain, ganti alamat email pada berkas tersebut dengan email Google pemilik dalam huruf kecil. Contoh kerangka aturannya:
 
 ```text
 rules_version = '2';
@@ -120,7 +120,7 @@ service cloud.firestore {
 }
 ```
 
-Berkas `firestore.rules` di repositori memuat aturan yang sama dengan placeholder tersebut.
+Berkas `firestore.rules` di repositori sudah berisi email pemilik proyek ini dan sudah diterapkan ke Firebase. Untuk proyek dengan email pemilik berbeda, ganti alamat email di berkas tersebut agar sama dengan `NEXT_PUBLIC_OWNER_EMAIL`, lalu deploy ulang (`npx -y firebase-tools@latest deploy --only firestore:rules`).
 
 3. Klik **Publish**.
 

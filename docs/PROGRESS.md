@@ -167,6 +167,27 @@ Verifikasi:
 - `git check-ignore -v .env.local .env .env.example` mengonfirmasi `.env` dan `.env.local` terabaikan sedangkan `.env.example` tidak; isi `.env` tidak dibaca.
 - Diverifikasi pengguna pada 2026-12-27.
 
+## Penyiapan proyek Firebase (`topsis-psk-web`)
+
+Yang dikerjakan:
+
+- Firebase MCP dipakai untuk login ulang, memilih proyek `topsis-psk-web` (aplikasi web `SPK TOPSIS`), dan mengambil konfigurasi SDK web.
+- `firebase.json`, `.firebaserc`, dan `firestore.indexes.json` dibuat melalui `firebase_init`; Google Sign-In diaktifkan dan Firestore Rules berisi email pemilik diterapkan melalui `firebase_deploy`.
+- `firestore.rules` diisi email pemilik dalam huruf kecil; README disesuaikan agar tidak lagi menganggap placeholder Rules masih dipakai.
+- `.env.local` (diabaikan git) diisi lima variabel `NEXT_PUBLIC_*` dan `NEXT_PUBLIC_OWNER_EMAIL`; build ulang membuat aplikasi berjalan di Mode Firebase.
+
+Verifikasi:
+
+- Rules terpasang dibaca ulang lewat MCP dan cocok dengan `firestore.rules`.
+- `npm run lint`, `npx tsc --noEmit`, `npm run test:run` (16 file, 191 tes lulus), dan `npm run build` lulus dengan `.env.local`.
+- Smoke Chrome headless pada build Mode Firebase: `/` dan `/proyek/tidak-ada` dialihkan ke `/login`, formulir login tampil, tombol minimal 44 px, tidak overflow pada 360 px, dan tidak ada error console/runtime.
+- Login Google nyata dengan akun pemilik diverifikasi pengguna pada 2026-12-27.
+
+Catatan:
+
+- Domain Vercel tetap perlu ditambahkan ke Authorized domains Firebase saat aplikasi di-deploy ke Vercel.
+- Rahasia/konfigurasi lokal tidak di-commit; hanya berkas konfigurasi CLI Firebase yang dilacak.
+
 ## Berikutnya
 
 Fase 8 (Issue #8): responsif, aksesibilitas, dan verifikasi rilis. Menunggu persetujuan eksplisit sebelum dikerjakan.
