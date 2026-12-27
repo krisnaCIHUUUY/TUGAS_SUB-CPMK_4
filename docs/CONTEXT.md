@@ -17,10 +17,10 @@ Konteks domain dan keputusan teknis yang dipakai lintas fase. Sumber kebenaran p
 
 ## Keputusan arsitektur dan teknis
 
-Keputusan yang diambil saat Fase 1–5 dan berlaku untuk fase berikutnya:
+Keputusan yang diambil saat Fase 1–7 dan berlaku untuk fase berikutnya:
 
 - **Dokumen proyek identik di kedua adaptor.** Bentuk `Proyek`: `id`, `nama`, `deskripsi`, `kriteria[]`, `alternatif[]`, `dibuatPada`, `diperbaruiPada`. Waktu disimpan sebagai string ISO 8601 (`Date#toISOString()`), bukan `Timestamp` Firestore, agar bentuk data sama persis antarmode.
-- **Kontrak repositori sudah mendukung realtime.** `ProyekRepository` punya `langgananDaftar` dan `langgananProyek` dengan callback `onData` dan opsional `onError`; adaptor `localStorage` mengirim snapshot secara sinkron saat berlangganan dan setiap mutasi. Adaptor Firestore (Fase 6) tinggal memetakan snapshot listener ke kontrak yang sama tanpa mengubah pemanggil.
+- **Kontrak repositori sudah mendukung realtime.** `ProyekRepository` punya `langgananDaftar` dan `langgananProyek` dengan callback `onData` dan opsional `onError`; adaptor `localStorage` mengirim snapshot secara sinkron saat berlangganan dan setiap mutasi. Adaptor Firestore (Fase 6) memetakan snapshot listener ke kontrak yang sama tanpa mengubah pemanggil.
 - **Penyimpanan lokal satu kunci.** Seluruh proyek disimpan sebagai satu array JSON pada kunci `spk-topsis:projects:v1`; kunci diberi namespace aplikasi. Daftar diurutkan `diperbaruiPada` menurun lalu `id` menaik. `simpan` mempertahankan `dibuatPada` dan menimpa `diperbaruiPada`. Data yang bukan JSON valid atau bukan array proyek ditolak dengan galat terkendali ("Data proyek di penyimpanan lokal rusak…").
 - **Validasi data lokal masih dangkal.** `LocalStorageRepository` baru memeriksa bentuk luar proyek (`apakahProyek`); validasi mendalam kriteria/supplier/nilai dan aturan domain mengikuti fase terkait.
 - **Mode ditentukan saat build.** `deteksiMode(env)` mengembalikan `"firebase"` hanya jika kelima `NEXT_PUBLIC_*` terisi non-spasi; selain itu `"lokal"`. `MODE_OPERASI` dibaca dari `process.env` di `lib/config/mode.ts` dan tidak berubah saat runtime. `getRepositori()` di `lib/storage/index.ts` memilih `FirestoreRepository` pada mode Firebase dan `LocalStorageRepository` pada mode lokal; keduanya berbagi kontrak dan kunci repositori yang sama.
