@@ -1,6 +1,6 @@
 # SPK TOPSIS Seleksi Supplier Kosmetik
 
-Aplikasi web untuk membantu memilih supplier kosmetik dengan metode TOPSIS. Pemilik dapat mengelola proyek keputusan, kriteria dan bobot, supplier dan nilai, melihat perhitungan delapan langkah beserta ranking, serta mengimpor data dari file `.xlsx` atau mengunduh template.
+Aplikasi web untuk membantu memilih supplier kosmetik dengan metode TOPSIS. Pengguna yang masuk dengan akun Google dapat mengelola proyek keputusan, kriteria dan bobot, supplier dan nilai, melihat perhitungan delapan langkah beserta ranking, serta mengimpor data dari file `.xlsx` atau mengunduh template.
 
 Aplikasi berjalan di klien saja: Next.js App Router, React, TypeScript, Tailwind CSS, Firebase Web SDK (`firebase/auth`, `firebase/firestore`), dan SheetJS. Tidak ada API route, Route Handler, Server Action, maupun Firebase Admin SDK.
 
@@ -8,7 +8,7 @@ Ada dua mode operasi:
 
 | Mode | Kapan aktif | Login | Penyimpanan data |
 |---|---|---|---|
-| **Mode Firebase** | Kelima variabel lingkungan terisi semua | Google Sign-In, hanya email pemilik | Cloud Firestore koleksi `projects` |
+| **Mode Firebase** | Keempat variabel lingkungan terisi semua | Google Sign-In, semua akun Google | Cloud Firestore koleksi `projects` |
 | **Mode Lokal** | Salah satu variabel kosong atau tidak ada | Dilewati | `localStorage` browser dengan banner kuning "Mode Lokal" |
 
 Mode ditentukan saat build. Mengubah variabel lingkungan di Vercel memerlukan build atau deploy ulang. Tidak ada wizard penyiapan Firebase di dalam aplikasi; seluruh penyiapan dilakukan manual di Firebase Console dan Vercel mengikuti panduan ini.
@@ -16,7 +16,7 @@ Mode ditentukan saat build. Mengubah variabel lingkungan di Vercel memerlukan bu
 ## Prasyarat
 
 - Node.js LTS versi 20 atau lebih baru dan npm.
-- Akun Google (untuk Firebase dan login pemilik).
+- Akun Google (untuk Firebase dan login aplikasi).
 - Akun GitHub.
 - Akun Vercel.
 - Browser modern (Chrome, Edge, Firefox, atau Safari versi terbaru).
@@ -31,7 +31,7 @@ npm install
 npm run dev
 ```
 
-Buka `http://localhost:3000`. Karena kelima variabel lingkungan belum lengkap, aplikasi otomatis masuk Mode Lokal:
+Buka `http://localhost:3000`. Karena keempat variabel lingkungan belum lengkap, aplikasi otomatis masuk Mode Lokal:
 
 - Login dilewati dan Anda langsung diarahkan ke dasbor.
 - Banner kuning "Mode Lokal" tampil di setiap halaman dan indikator mode menunjukkan "Mode Lokal".
@@ -58,7 +58,7 @@ Ikuti urutan berikut untuk mengaktifkan Mode Firebase.
 
 ### 1. Membuat proyek Firebase
 
-1. Buka `https://console.firebase.google.com/` dan masuk dengan akun Google pemilik.
+1. Buka `https://console.firebase.google.com/` dan masuk dengan akun Google Anda.
 2. Klik **Add project** (atau **Tambahkan proyek**), beri nama proyek, lalu lanjutkan.
 3. Google Analytics boleh dinonaktifkan. Aplikasi ini tidak memasang analitik atau pelacak pihak ketiga.
 
@@ -75,15 +75,13 @@ Ikuti urutan berikut untuk mengaktifkan Mode Firebase.
 | `projectId` | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` |
 | `appId` | `NEXT_PUBLIC_FIREBASE_APP_ID` |
 
-4. Isi `NEXT_PUBLIC_OWNER_EMAIL` dengan alamat email Google pemilik.
-
 Konfigurasi web Firebase bukan rahasia; nilai ini memang dikirim ke browser. Keamanan data bertumpu pada Firestore Rules, bukan pada kerahasiaan konfigurasi. Jangan pernah commit file `.env.local` karena berisi pengaturan lingkungan Anda; `.gitignore` sudah mengabaikan `.env*` kecuali `.env.example`.
 
 ### 3. Mengaktifkan Google provider
 
 1. Buka menu **Build** > **Authentication**, klik **Get started**.
 2. Buka tab **Sign-in method**, pilih **Google**, aktifkan **Enable**.
-3. Pilih **Support email** (email pemilik), lalu klik **Save**.
+3. Pilih **Support email** (email Anda), lalu klik **Save**.
 
 ### 4. Menambahkan Authorized domains
 
@@ -103,7 +101,7 @@ Data disimpan di koleksi `projects`, satu dokumen per proyek.
 ### 6. Memasang Firestore Rules
 
 1. Buka **Build** > **Firestore Database** > tab **Rules**.
-2. Tempel isi `firestore.rules` di repositori. Untuk email pemilik lain, ganti alamat email pada berkas tersebut dengan email Google pemilik dalam huruf kecil. Contoh kerangka aturannya:
+2. Tempel isi `firestore.rules` di repositori. Aturan ini mengizinkan semua pengguna yang sudah masuk dengan Google membaca dan menulis `projects/{projectId}`. Contoh kerangka aturannya:
 
 ```text
 rules_version = '2';
@@ -111,29 +109,26 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /projects/{projectId} {
-      // Ganti 'ganti_dengan_email_pemilik' dengan email pemilik (huruf kecil).
-      allow read, write: if request.auth != null
-        && request.auth.token.email is string
-        && request.auth.token.email.lower() == 'ganti_dengan_email_pemilik';
+      allow read, write: if request.auth != null;
     }
   }
 }
 ```
 
-Berkas `firestore.rules` di repositori sudah berisi email pemilik proyek ini dan sudah diterapkan ke Firebase. Untuk proyek dengan email pemilik berbeda, ganti alamat email di berkas tersebut agar sama dengan `NEXT_PUBLIC_OWNER_EMAIL`, lalu deploy ulang (`npx -y firebase-tools@latest deploy --only firestore:rules`).
+Berkas `firestore.rules` di repositori sudah berisi aturan tersebut dan sudah diterapkan ke Firebase. Setelah mengubah Rules, terapkan ulang dengan `npx -y firebase-tools@latest deploy --only firestore:rules` atau tekan **Publish** di konsol.
 
 3. Klik **Publish**.
 
 Ketentuan penting:
 
-- Email di Rules harus sama dengan nilai `NEXT_PUBLIC_OWNER_EMAIL`. Perbandingan di Rules memakai `request.auth.token.email.lower()`, jadi tulis email di Rules dalam huruf kecil agar cocok tanpa memedulikan huruf besar-kecil di sisi aplikasi.
-- Rules adalah batas keamanan sebenarnya. Hanya permintaan terautentikasi dengan email pemilik yang boleh membaca dan menulis `projects/{projectId}`; semua akses lain ditolak.
-- Jangan melemahkan aturan, misalnya dengan mengizinkan akses tanpa autentikasi atau email lain.
+- Rules adalah batas keamanan sebenarnya. Semua pengguna yang sudah masuk dengan akun Google boleh membaca dan menulis `projects/{projectId}`; pengguna yang belum masuk ditolak.
+- Siapa pun yang bisa login dengan Google dapat melihat dan mengubah seluruh data proyek. Jangan simpan data sensitif di aplikasi ini.
+- Jangan mengizinkan akses tanpa autentikasi; `request.auth != null` wajib dipertahankan.
 - Setiap kali mengubah Rules, klik **Publish** agar berlaku.
 
 ### 7. Mengisi env lokal
 
-Salin file contoh lalu isi kelima nilainya:
+Salin file contoh lalu isi keempat nilainya:
 
 Windows PowerShell:
 
@@ -147,7 +142,7 @@ macOS/Linux:
 cp .env.example .env.local
 ```
 
-Buka `.env.local` dan isi kelima variabel: `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`, dan `NEXT_PUBLIC_OWNER_EMAIL`. Untuk memakai Mode Lokal, pastikan kelimanya tidak lengkap (kosongkan atau hapus file).
+Buka `.env.local` dan isi keempat variabel: `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, dan `NEXT_PUBLIC_FIREBASE_APP_ID`. Untuk memakai Mode Lokal, pastikan keempatnya tidak lengkap (kosongkan atau hapus file).
 
 ### 8. Menjalankan aplikasi
 
@@ -155,7 +150,7 @@ Buka `.env.local` dan isi kelima variabel: `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT
 npm run dev
 ```
 
-Buka `http://localhost:3000`. Anda akan diarahkan ke `/login`. Klik **Masuk dengan Google** dan pilih akun pemilik. Setelah berhasil:
+Buka `http://localhost:3000`. Anda akan diarahkan ke `/login`. Klik **Masuk dengan Google** dan pilih akun Google Anda. Setelah berhasil:
 
 - Anda masuk ke dasbor proyek.
 - Sesi bertahan setelah refresh.
@@ -189,17 +184,16 @@ Sebelum commit, pastikan `git status` tidak menampilkan `.env` atau `.env.local`
 
 1. Masuk ke Vercel, pilih **Add New** > **Project**, lalu impor repositori GitHub privat tadi.
 2. Framework **Next.js** terdeteksi otomatis. Biarkan pengaturan build default.
-3. Di bagian **Environment Variables**, tambahkan kelima variabel lingkungan untuk lingkungan **Production**, **Preview**, dan **Development** dengan nilai Firebase yang sama seperti di `.env.local`:
+3. Di bagian **Environment Variables**, tambahkan keempat variabel lingkungan untuk lingkungan **Production**, **Preview**, dan **Development** dengan nilai Firebase yang sama seperti di `.env.local`:
    - `NEXT_PUBLIC_FIREBASE_API_KEY`
    - `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
    - `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
    - `NEXT_PUBLIC_FIREBASE_APP_ID`
-   - `NEXT_PUBLIC_OWNER_EMAIL`
 4. Klik **Deploy**.
 5. Setelah deploy selesai, salin domain Vercel (misalnya `nama-proyek.vercel.app`) ke Firebase **Authentication** > **Settings** > **Authorized domains** bila belum terdaftar.
-6. Buka domain Vercel dan login dengan akun pemilik.
+6. Buka domain Vercel dan login dengan akun Google.
 
-Setiap mengubah variabel lingkungan di Vercel, lakukan Redeploy agar nilai baru dipakai saat build.
+Setiap mengubah variabel lingkungan di Vercel, lakukan Redeploy agar nilai baru dipakai saat build. Nama variabel harus persis berawalan `NEXT_PUBLIC_` (misalnya `NEXT_PUBLIC_FIREBASE_API_KEY`, bukan `FIREBASE_API_KEY`) agar tersedia di browser saat build.
 
 ## Format data dan keamanan
 
@@ -207,22 +201,23 @@ Setiap mengubah variabel lingkungan di Vercel, lakukan Redeploy agar nilai baru 
 - Field dokumen proyek: `id`, `nama`, `deskripsi`, `kriteria`, `alternatif`, `dibuatPada`, dan `diperbaruiPada`. Setiap kriteria memiliki `id`, `nama`, `tipe` (`benefit` atau `cost`), dan `bobot`. Setiap alternatif (supplier) memiliki `id`, `nama`, dan `nilai` berupa peta `kriteriaId` ke angka. Waktu `dibuatPada` dan `diperbaruiPada` disimpan sebagai string ISO 8601.
 - Bentuk data di Mode Lokal sama persis dengan Mode Firebase.
 - Tidak ada API route, Route Handler, Server Action, atau Firebase Admin SDK. Semua akses data dari browser melalui Firestore Rules.
+- Semua pengguna yang sudah masuk dengan akun Google dapat membaca dan menulis koleksi `projects`. Data proyek bersifat bersama untuk semua pengguna yang login.
 - Tidak ada analitik atau pelacak pihak ketiga.
 - Data Mode Lokal tidak dimigrasikan otomatis ke Firestore.
 
 ## Pemecahan masalah
 
-### Akun bukan pemilik ditolak
+### Data gagal dimuat atau disimpan dengan `permission-denied`
 
-**Gejala:** Setelah memilih akun Google, akun langsung dikeluarkan dan muncul pesan penolakan.
+**Gejala:** Data gagal dimuat atau disimpan dengan pesan izin ditolak.
 
-**Solusi:** Masuk dengan akun Google yang emailnya sama dengan `NEXT_PUBLIC_OWNER_EMAIL`. Pastikan email di Firestore Rules juga sudah ditulis dalam huruf kecil dan sama dengan email tersebut.
+**Solusi:** Pastikan pengguna sudah masuk dengan akun Google dan Firestore Rules sudah diterapkan dengan `allow read, write: if request.auth != null;`. Tekan **Publish** atau deploy ulang Rules setelah mengubahnya.
 
 ### Mode Lokal aktif tanpa disengaja
 
 **Gejala:** Login dilewati dan banner kuning "Mode Lokal" tampil padahal Anda ingin Mode Firebase.
 
-**Solusi:** Periksa kelima variabel lingkungan ada dan tidak kosong di `.env.local` (lokal) atau di Environment Variables Vercel. Restart dev server atau redeploy setelah memperbaiki. Ingat, variabel kosong berarti Mode Lokal, dan data yang tersimpan di Mode Lokal tidak otomatis pindah ke Firestore.
+**Solusi:** Periksa keempat variabel lingkungan ada dan tidak kosong di `.env.local` (lokal) atau di Environment Variables Vercel, dan namanya berawalan `NEXT_PUBLIC_`. Restart dev server atau redeploy setelah memperbaiki. Ingat, variabel kosong berarti Mode Lokal, dan data yang tersimpan di Mode Lokal tidak otomatis pindah ke Firestore.
 
 ### Popup masuk diblokir
 
@@ -236,12 +231,6 @@ Setiap mengubah variabel lingkungan di Vercel, lakukan Redeploy agar nilai baru 
 
 **Solusi:** Tambahkan domain yang Anda buka (domain Vercel atau domain kustom, dan `localhost` untuk pengembangan) di Firebase **Authentication** > **Settings** > **Authorized domains**.
 
-### `permission-denied` saat membaca atau menulis data
-
-**Gejala:** Data gagal dimuat atau disimpan dengan pesan izin ditolak.
-
-**Solusi:** Periksa email di Firestore Rules sudah sama dengan `NEXT_PUBLIC_OWNER_EMAIL`, sudah menekan **Publish** setelah mengubah Rules, dan sesi login memakai akun pemilik.
-
 ### `auth/operation-not-allowed`
 
 **Gejala:** Login gagal karena Google provider belum aktif.
@@ -250,10 +239,10 @@ Setiap mengubah variabel lingkungan di Vercel, lakukan Redeploy agar nilai baru 
 
 ## Daftar periksa manual Mode Firebase
 
-Verifikasi langsung Mode Firebase memerlukan proyek Firebase milik pemilik dengan kelima variabel lingkungan terisi.
+Verifikasi langsung Mode Firebase memerlukan proyek Firebase dengan keempat variabel lingkungan terisi.
 
-- Login dengan akun pemilik berhasil dan sesi bertahan setelah refresh.
-- Akun Google lain langsung dikeluarkan dan melihat pesan penolakan.
+- Login dengan akun Google berhasil dan sesi bertahan setelah refresh.
+- Akun Google lain juga dapat masuk dan mengelola proyek yang sama.
 - Buat proyek, lalu simpan perubahan kriteria dan supplier; data muncul di Cloud Firestore koleksi `projects`.
 - Refresh halaman; data proyek tetap ada.
 - Klik **Keluar**; aplikasi kembali ke halaman login dan rute terlindungi tidak dapat dibuka tanpa masuk.

@@ -475,7 +475,7 @@ describe("FirestoreRepository", () => {
     palsu.aturGalatOperasi("permission-denied");
 
     await expect(repo.daftar()).rejects.toThrow(/Akses ke Cloud Firestore ditolak/);
-    await expect(repo.ambil("x")).rejects.toThrow(/akun pemilik/);
+    await expect(repo.ambil("x")).rejects.toThrow(/akun Google/);
     await expect(repo.buat({ nama: "A" })).rejects.toThrow(/Cloud Firestore/);
     await expect(repo.hapus("x")).rejects.toThrow(/Cloud Firestore/);
 
@@ -492,7 +492,7 @@ describe("FirestoreRepository", () => {
   it("memetakan seluruh kode galat Firestore yang diwajibkan", () => {
     const kodeDanPola: Array<[string, RegExp]> = [
       ["permission-denied", /Akses ke Cloud Firestore ditolak/],
-      ["unauthenticated", /tidak terautentikasi.*akun pemilik/i],
+      ["unauthenticated", /tidak terautentikasi.*akun Google/i],
       ["unavailable", /Tidak dapat terhubung.*koneksi/i],
       ["deadline-exceeded", /koneksi/i],
       ["not-found", /tidak ditemukan di Cloud Firestore/],

@@ -188,6 +188,23 @@ Catatan:
 - Domain Vercel tetap perlu ditambahkan ke Authorized domains Firebase saat aplikasi di-deploy ke Vercel.
 - Rahasia/konfigurasi lokal tidak di-commit; hanya berkas konfigurasi CLI Firebase yang dilacak.
 
+## Akses semua akun Google (2026-12-27)
+
+Yang dikerjakan:
+
+- `firestore.rules` diubah menjadi `allow read, write: if request.auth != null;` untuk `projects/{projectId}`, lalu dideploy ke proyek `topsis-psk-web` dan diverifikasi lewat Firebase Rules API.
+- `AuthProvider` tidak lagi memeriksa `NEXT_PUBLIC_OWNER_EMAIL`; semua akun Google yang berhasil masuk diterima. Helper pemilik `lib/auth/owner.ts` dan tesnya dihapus.
+- Mode Firebase kini membutuhkan empat env `NEXT_PUBLIC_FIREBASE_*`; `NEXT_PUBLIC_OWNER_EMAIL` tidak lagi dibaca. `.env.example`, `README.md`, `docs/CONTEXT.md`, dan `AGENTS.md` disesuaikan.
+- Teks login, footer akun, pesan galat Firestore, dan pesan tanpa autentikasi tidak lagi menyebut akses khusus pemilik.
+
+Verifikasi:
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run test` (15 file, 182 tes lulus), `npm run build` lulus.
+- Rules terpasang di Firebase dikonfirmasi berisi `allow read, write: if request.auth != null;`.
+- Diverifikasi pengguna pada 2026-12-27.
+- Belum diverifikasi: login akun Google kedua di browser setelah build baru di-deploy ke Vercel. Perubahan kode belum di-push atau di-deploy ke Vercel.
+- Catatan konflik: `docs/PRD.md` dan `docs/IMPLEMENTASI.md` masih menjelaskan akses khusus pemilik dan lima env; tidak diubah tanpa persetujuan pengguna.
+
 ## Berikutnya
 
 Fase 8 (Issue #8): responsif, aksesibilitas, dan verifikasi rilis. Menunggu persetujuan eksplisit sebelum dikerjakan.

@@ -4,16 +4,15 @@ import { getFirestore, type Firestore } from "firebase/firestore";
 import { bacaEnvPublik, deteksiMode, MODE_OPERASI } from "@/lib/config/mode";
 
 const PESAN_MODE_BUKAN_FIREBASE =
-  "Firebase hanya dapat digunakan pada Mode Firebase dengan kelima variabel lingkungan yang lengkap.";
+  "Firebase hanya dapat digunakan pada Mode Firebase dengan keempat variabel lingkungan yang lengkap.";
 const PESAN_KONFIGURASI_TIDAK_LENGKAP =
-  "Konfigurasi Firebase belum lengkap. Pastikan kelima variabel lingkungan Firebase sudah terisi.";
+  "Konfigurasi Firebase belum lengkap. Pastikan keempat variabel lingkungan Firebase sudah terisi.";
 
 interface KonfigurasiFirebase {
   apiKey: string;
   authDomain: string;
   projectId: string;
   appId: string;
-  emailPemilik: string;
 }
 
 function bacaKonfigurasiFirebase(): KonfigurasiFirebase {
@@ -30,23 +29,17 @@ function bacaKonfigurasiFirebase(): KonfigurasiFirebase {
   const authDomain = env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim() ?? "";
   const projectId = env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim() ?? "";
   const appId = env.NEXT_PUBLIC_FIREBASE_APP_ID?.trim() ?? "";
-  const emailPemilik = env.NEXT_PUBLIC_OWNER_EMAIL?.trim() ?? "";
 
   if (
     apiKey.length === 0 ||
     authDomain.length === 0 ||
     projectId.length === 0 ||
-    appId.length === 0 ||
-    emailPemilik.length === 0
+    appId.length === 0
   ) {
     throw new Error(PESAN_KONFIGURASI_TIDAK_LENGKAP);
   }
 
-  return { apiKey, authDomain, projectId, appId, emailPemilik };
-}
-
-export function emailPemilikFirebase(): string {
-  return bacaKonfigurasiFirebase().emailPemilik;
+  return { apiKey, authDomain, projectId, appId };
 }
 
 export function dapatkanAppFirebase(): FirebaseApp {

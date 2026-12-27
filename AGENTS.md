@@ -63,7 +63,7 @@ No browser E2E suite in MVP; verify UI flows manually per PRD §15.
 - Implement loading, empty, and error states from PRD §12 on every screen; announce toasts/errors to screen readers. On save failure, keep the working copy and unsaved status, and offer retry.
 - All project persistence goes through the repository contract; UI and components never call `localStorage` or Firestore directly. Both adapters use the identical document shape.
 - Firestore: collection `projects`, one document per project (`projects/{projectId}`), realtime loading, writes only on Simpan Perubahan or import application. `localStorage` mode uses an app-scoped key only; no sync or automatic migration to Firestore.
-- Mode is fixed at build time: Firebase only when all five `NEXT_PUBLIC_*` variables exist; otherwise local mode with the persistent yellow banner and mode indicator. Missing any variable means local mode. Do not add runtime switching.
+- Mode is fixed at build time: Firebase only when all four `NEXT_PUBLIC_*` Firebase variables exist; otherwise local mode with the persistent yellow banner and mode indicator. Missing any variable means local mode. Do not add runtime switching.
 - Keep one working copy per open project. The global Simpan Perubahan writes the whole document and updates `diperbaruiPada`. Warn before leaving, closing, or reloading with unsaved changes; switching workspace tabs does not warn. Governing decisions are PRD §16.
 
 ## Domain invariants
@@ -76,8 +76,8 @@ No browser E2E suite in MVP; verify UI flows manually per PRD §15.
 ## Security and secrets
 
 - Never commit, print, or expose secrets, tokens, service-account keys, or real env values. `.env*` stays ignored except `.env.example` with placeholders. Firebase web config is public; security rests on Firestore Rules.
-- Firestore Rules allow read/write only when the authenticated token email equals the owner email, which must match `NEXT_PUBLIC_OWNER_EMAIL`. Never weaken rules or add development bypasses.
-- Firebase mode: every app route requires auth; non-owner Google accounts are immediately signed out with a clear rejection; the client email check is UX only. No Admin SDK, server credentials, or third-party trackers.
+- Firestore Rules allow read/write on `projects/{projectId}` only when the request is authenticated (`request.auth != null`). All signed-in Google accounts share the same project data. Never allow unauthenticated access or add development bypasses.
+- Firebase mode: every app route requires auth; any authenticated Google account is accepted and signed out only when it chooses Keluar. Data is shared across all signed-in users. No Admin SDK, server credentials, or third-party trackers.
 - Auth, popup, and network failures must surface clear Indonesian messages and leave no partial data writes.
 
 ## Testing
@@ -90,7 +90,7 @@ No browser E2E suite in MVP; verify UI flows manually per PRD §15.
 
 ## Documentation and git discipline
 
-- README must be Indonesian and cover setup from zero: Firebase project, Google Sign-In, authorized domains, Firestore + Rules with owner email, local env, private GitHub repo, Vercel deploy/env, and troubleshooting. Keep it accurate to actual commands and menus; no in-app setup wizard.
+- README must be Indonesian and cover setup from zero: Firebase project, Google Sign-In, authorized domains, Firestore + Rules for authenticated users, local env, private GitHub repo, Vercel deploy/env, and troubleshooting. Keep it accurate to actual commands and menus; no in-app setup wizard.
 - Update docs and comments when behavior or decisions change. Comment non-obvious `why`; do not narrate code. Do not edit `PRD.md` to match implementation unless the user approves; flag conflicts instead.
 - GitHub Issues are the tracker (`gh` CLI); PRs are not a request surface. Read the relevant issue before working and keep changes within its scope.
 - Do not commit or push unless asked. Never include env files, secrets, build output, or unrelated edits. Do not overwrite user changes or force-push.

@@ -36,11 +36,11 @@ const PESAN_GALAT_FIRESTORE_UMUM =
 const PESAN_GALAT_FIRESTORE = new Map<string, string>([
   [
     "permission-denied",
-    "Akses ke Cloud Firestore ditolak. Pastikan Anda masuk dengan akun pemilik yang terdaftar.",
+    "Akses ke Cloud Firestore ditolak. Pastikan Anda sudah masuk dengan akun Google yang berwenang.",
   ],
   [
     "unauthenticated",
-    "Sesi akun Anda tidak terautentikasi di Cloud Firestore. Silakan masuk kembali dengan akun pemilik.",
+    "Sesi akun Anda tidak terautentikasi di Cloud Firestore. Silakan masuk kembali dengan akun Google.",
   ],
   [
     "unavailable",
