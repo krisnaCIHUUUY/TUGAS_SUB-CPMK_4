@@ -6,11 +6,10 @@ const envLengkap = {
   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "demo.firebaseapp.com",
   NEXT_PUBLIC_FIREBASE_PROJECT_ID: "demo",
   NEXT_PUBLIC_FIREBASE_APP_ID: "1:2:web:3",
-  NEXT_PUBLIC_OWNER_EMAIL: "owner@example.com",
 };
 
 describe("deteksiMode", () => {
-  it("memakai Mode Firebase bila kelima env tersedia", () => {
+  it("memakai Mode Firebase bila keempat env tersedia", () => {
     expect(deteksiMode(envLengkap)).toBe("firebase");
   });
 

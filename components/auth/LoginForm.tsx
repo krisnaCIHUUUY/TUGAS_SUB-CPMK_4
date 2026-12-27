@@ -93,8 +93,8 @@ export function LoginForm() {
           Masuk ke SPK TOPSIS
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-          Hanya akun Google pemilik yang dapat mengelola proyek. Data proyek
-          tersimpan di Cloud Firestore.
+          Masuk dengan akun Google untuk mengelola proyek. Data proyek tersimpan
+          di Cloud Firestore.
         </p>
 
         {pesanLogin ? (

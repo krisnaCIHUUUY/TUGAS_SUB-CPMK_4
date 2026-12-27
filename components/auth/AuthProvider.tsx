@@ -11,10 +11,6 @@ import {
   type ReactNode,
 } from "react";
 import { MODE_OPERASI } from "@/lib/config/mode";
-import {
-  PESAN_AKUN_BUKAN_PEMILIK,
-  apakahEmailPemilik,
-} from "@/lib/auth/owner";
 
 export interface PenggunaAuth {
   uid: string;
@@ -95,14 +91,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async function mulai() {
       let modulAuth: typeof import("@/lib/firebase/auth") | null = null;
       try {
-        const [auth, klien] = await Promise.all([
-          import("@/lib/firebase/auth"),
-          import("@/lib/firebase/client"),
-        ]);
+        const auth = await import("@/lib/firebase/auth");
         modulAuth = auth;
         if (!aktif) return;
 
-        const emailPemilik = klien.emailPemilikFirebase();
         unsubscribe = auth.pantauSesiAuth(
           (penggunaAuth) => {
             if (!aktif) return;
@@ -111,23 +103,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               setStatus("siap");
               return;
             }
-            if (apakahEmailPemilik(penggunaAuth.email, emailPemilik)) {
-              setPengguna({
-                uid: penggunaAuth.uid,
-                email: penggunaAuth.email,
-                nama: penggunaAuth.displayName,
-              });
-              setStatus("siap");
-              setGalat(null);
-              setPesanLogin(null);
-              return;
-            }
-            setPengguna(null);
-            setStatus("siap");
-            setPesanLogin(PESAN_AKUN_BUKAN_PEMILIK);
-            void auth.keluarDariFirebase().catch(() => {
-              // akun tetap terkunci oleh cek pemilik di klien dan Firestore Rules
+            setPengguna({
+              uid: penggunaAuth.uid,
+              email: penggunaAuth.email,
+              nama: penggunaAuth.displayName,
             });
+            setStatus("siap");
+            setGalat(null);
+            setPesanLogin(null);
           },
           (galatAuth) => {
             if (!aktif) return;
@@ -157,26 +140,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPesanLogin(null);
     let modulAuth: typeof import("@/lib/firebase/auth") | null = null;
     try {
-      const [auth, klien] = await Promise.all([
-        import("@/lib/firebase/auth"),
-        import("@/lib/firebase/client"),
-      ]);
-      modulAuth = auth;
-      const emailPemilik = klien.emailPemilikFirebase();
-      const penggunaAuth = await auth.masukDenganGoogle();
-
-      if (!apakahEmailPemilik(penggunaAuth.email, emailPemilik)) {
-        if (refAktif.current) {
-          setPengguna(null);
-          setPesanLogin(PESAN_AKUN_BUKAN_PEMILIK);
-        }
-        try {
-          await auth.keluarDariFirebase();
-        } catch {
-          // abaikan; akun tetap terkunci
-        }
-        return;
-      }
+      modulAuth = await import("@/lib/firebase/auth");
+      const penggunaAuth = await modulAuth.masukDenganGoogle();
 
       if (!refAktif.current) return;
       setPengguna({

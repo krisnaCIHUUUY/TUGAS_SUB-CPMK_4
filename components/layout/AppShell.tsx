@@ -80,13 +80,13 @@ function KontenSidebar({
         </div>
         <p className="mt-3 text-xs leading-relaxed text-ink-soft">
           {MODE_OPERASI === "firebase"
-            ? "Data tersimpan di Cloud Firestore dan hanya dapat diakses pemilik."
+            ? "Data tersimpan di Cloud Firestore dan dapat diakses semua pengguna yang masuk."
             : "Data hanya tersimpan di browser ini dan tidak disinkronkan."}
         </p>
 
         {MODE_OPERASI === "firebase" && pengguna ? (
           <div className="mt-4 border-t border-rule pt-4">
-            <p className="text-xs font-semibold text-ink-soft">Akun pemilik</p>
+            <p className="text-xs font-semibold text-ink-soft">Akun Google</p>
             {pengguna.email ? (
               <p className="mt-1 break-all text-sm font-medium text-ink">
                 {pengguna.email}

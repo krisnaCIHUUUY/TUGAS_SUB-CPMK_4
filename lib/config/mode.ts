@@ -3,7 +3,6 @@ export const KUNCI_ENV_FIREBASE = [
   "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN",
   "NEXT_PUBLIC_FIREBASE_PROJECT_ID",
   "NEXT_PUBLIC_FIREBASE_APP_ID",
-  "NEXT_PUBLIC_OWNER_EMAIL",
 ] as const;
 
 export type KunciEnvFirebase = (typeof KUNCI_ENV_FIREBASE)[number];
@@ -26,7 +25,6 @@ export function bacaEnvPublik(): EnvPublik {
     NEXT_PUBLIC_FIREBASE_PROJECT_ID:
       process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
     NEXT_PUBLIC_FIREBASE_APP_ID: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-    NEXT_PUBLIC_OWNER_EMAIL: process.env.NEXT_PUBLIC_OWNER_EMAIL,
   };
 }
 
